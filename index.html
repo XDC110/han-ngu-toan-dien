@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hán Ngữ Toàn Diện — Nghe · Nói · Đọc · Viết (HSK 1–6)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
+  <script>
+    /**
+     * Cấu hình Tailwind CSS hỗ trợ Dark Mode theo class 'dark'
+     * và các font chữ tiếng Trung (Noto Sans SC / Noto Serif SC).
+     */
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            han: ['"Noto Sans SC"', 'sans-serif'],
+            hanSerif: ['"Noto Serif SC"', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Thanh cuộn tinh gọn & lưới ô Mễ Tự Cách luyện viết chữ Hán */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .han-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(225, 29, 72, 0.16) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(225, 29, 72, 0.16) 1px, transparent 1px),
+        linear-gradient(45deg, transparent 49.5%, rgba(225, 29, 72, 0.12) 49.5%, rgba(225, 29, 72, 0.12) 50.5%, transparent 50.5%),
+        linear-gradient(-45deg, transparent 49.5%, rgba(225, 29, 72, 0.12) 49.5%, rgba(225, 29, 72, 0.12) 50.5%, transparent 50.5%);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    }
+    .blur-xs {
+      filter: blur(5px);
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.5); }
+      70% { transform: scale(1.03); box-shadow: 0 0 0 12px rgba(225, 29, 72, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+    }
+    .mic-recording {
+      animation: pulseRing 1.5s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Thông báo nổi thay thế alert() -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Mở menu bài học">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 text-white flex items-center justify-center font-hanSerif font-bold text-xl shadow-sm shrink-0">
+          汉
+        </div>
+        <div class="truncate">
+          <h1 class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
+            Hán Ngữ Toàn Diện
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
+            Nghe · Nói · Đọc · Viết · Lộ trình HSK 1 → HSK 6
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Bộ chọn tốc độ phát âm -->
+        <div class="hidden md:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-2.5 py-1.5 rounded-xl text-xs font-medium">
+          <span class="text-slate-500 dark:text-slate-400">Tốc độ:</span>
+          <select id="speechRateSelect" class="bg-transparent font-semibold text-rose-600 dark:text-rose-400 focus:outline-none cursor-pointer">
+            <option value="0.65">0.65x (Chậm)</option>
+            <option value="0.85">0.85x (Học tập)</option>
+            <option value="1.0" selected>1.0x (Tự nhiên)</option>
+            <option value="1.2">1.2x (Nhanh)</option>
+          </select>
+        </div>
+
+        <!-- Điểm XP & Số bài hoàn thành -->
+        <div class="flex items-center gap-2 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/60 px-3 py-1.5 rounded-xl">
+          <span class="text-base">🏆</span>
+          <div class="text-xs leading-tight">
+            <span class="font-bold text-amber-700 dark:text-amber-400" id="xpDisplay">0 XP</span>
+            <span class="text-slate-500 dark:text-slate-400 hidden sm:inline"> · <span id="completedCountDisplay">0</span> bài xong</span>
+          </div>
+        </div>
+
+        <!-- Chuyển chế độ Sáng/Tối -->
+        <button id="themeToggleBtn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Đổi giao diện Sáng/Tối">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Khung chính: Sidebar bài học bên trái + Khu vực 4 kỹ năng bên phải -->
+  <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row gap-6">
+
+    <!-- Backdrop cho Mobile -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar Lộ trình HSK 1 -> HSK 6 -->
+    <aside id="curriculumSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[85vw] lg:w-80 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r lg:border-0 border-slate-200 dark:border-slate-800 p-4 lg:p-0 overflow-y-auto transition-transform -translate-x-full lg:translate-x-0 flex flex-col gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Lộ trình HSK 1 – 6</h2>
+          <button id="closeSidebarBtn" class="lg:hidden p-1 text-slate-400 hover:text-slate-600">✕</button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 mb-3" id="levelFilterGroup">
+          <button data-level="ALL" class="level-filter-btn active px-2 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white transition">Tất cả</button>
+          <button data-level="HSK1-2" class="level-filter-btn px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Cơ bản (1-2)</button>
+          <button data-level="HSK3-6" class="level-filter-btn px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Nâng cao (3-6)</button>
+        </div>
+
+        <div class="relative mb-3">
+          <input id="lessonSearchInput" type="text" placeholder="Tìm chủ đề, chữ Hán, Pinyin..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500 transition" />
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+        </div>
+
+        <div id="lessonList" class="space-y-2 max-h-[60vh] lg:max-h-[calc(100vh-280px)] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="bg-gradient-to-br from-rose-600 to-rose-700 text-white rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center gap-2 font-bold text-sm mb-1.5">
+          <span>💡</span>
+          <span>Bí quyết 4 thanh điệu</span>
+        </div>
+        <p class="text-xs text-rose-100 leading-relaxed">
+          Thanh 1 (ˉ): Cao đều · Thanh 2 (ˊ): Đi lên · Thanh 3 (ˇ): Xuống rồi lên · Thanh 4 (ˋ): Mạnh và dứt khoát xuống thấp.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Nội dung chính -->
+    <main class="flex-1 min-w-0 flex flex-col gap-5">
+
+      <!-- Header bài học & 4 tab kỹ năng -->
+      <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <span id="currentLevelBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">HSK 1</span>
+              <span id="currentTopicTag" class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">Chào hỏi & Giới thiệu</span>
+              <span id="completedBadge" class="hidden px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">✓ Đã hoàn thành</span>
+            </div>
+            <h2 id="currentLessonTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+              Bài 1: Chào hỏi, làm quen & thông tin cá nhân
+            </h2>
+            <p id="currentLessonDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
+              Giao tiếp chào hỏi tự nhiên, hỏi tên, quốc tịch, ngôn ngữ và luyện 4 thanh điệu chuẩn xác.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="togglePinyinGlobalBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+              Pinyin: <span id="pinyinStateLabel" class="text-rose-600 dark:text-rose-400">Bật</span>
+            </button>
+            <button id="markCompleteBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+              Hoàn thành bài (+50 XP)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800" id="skillTabs">
+          <button data-skill="listen" class="skill-tab active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition">
+            <span>🎧</span>
+            <span>1. Nghe thực tế</span>
+          </button>
+          <button data-skill="speak" class="skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span>🎤</span>
+            <span>2. Nói phản xạ</span>
+          </button>
+          <button data-skill="read" class="skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span>📖</span>
+            <span>3. Đọc & Từ vựng</span>
+          </button>
+          <button data-skill="write" class="skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span>✍️</span>
+            <span>4. Viết & Đặt câu</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 1. NGHE ================= -->
+      <section id="panel-listen" class="skill-panel space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Hội thoại thực tế & Luyện nghe (Shadowing)</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Nghe từng câu, bật chế độ nghe mù để luyện nghe thuần âm hoặc nghe nối tiếp cả đoạn.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="toggleBlindListenBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800 transition">
+                Chế độ nghe mù: Tắt
+              </button>
+              <button id="playAllDialogueBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white flex items-center gap-1.5 shadow-sm transition">
+                <span>▶</span>
+                <span>Nghe cả đoạn</span>
+              </button>
+              <button id="stopAudioBtn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                ⏹ Dừng
+              </button>
+            </div>
+          </div>
+
+          <div id="dialogueList" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Thử thách Nghe & Chọn đáp án đúng</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Bấm nghe từ tiếng Trung và chọn nghĩa tiếng Việt chính xác.</p>
+            </div>
+            <button id="newListeningQuizBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 hover:bg-amber-200 transition">
+              ↻ Câu hỏi khác
+            </button>
+          </div>
+
+          <div id="listeningQuizBox" class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-700"></div>
+        </div>
+      </section>
+
+      <!-- ================= 2. NÓI ================= -->
+      <section id="panel-speak" class="skill-panel hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Luyện phát âm & Phản xạ nói thực tế</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Chọn mẫu câu giao tiếp thực tế hoặc đóng vai đối đáp trực tiếp để rèn phản xạ nói.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-speak-mode="drill" class="speak-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition">Luyện câu & từ</button>
+              <button data-speak-mode="roleplay" class="speak-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Đóng vai phản xạ</button>
+            </div>
+          </div>
+
+          <!-- Chế độ 1: Luyện từng câu/từ -->
+          <div id="speakDrillView">
+            <div class="flex items-center justify-between mb-3">
+              <span id="speakCategoryTag" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">Mẫu câu giao tiếp thực tế</span>
+              <div class="flex items-center gap-1.5">
+                <button id="prevSpeakPhraseBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">← Trước</button>
+                <span id="speakPhraseCounter" class="text-xs font-bold px-2 text-slate-600 dark:text-slate-300">1 / 1</span>
+                <button id="nextSpeakPhraseBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Tiếp →</button>
+              </div>
+            </div>
+
+            <div id="speakingCard" class="bg-gradient-to-br from-slate-50 to-rose-50/40 dark:from-slate-800/80 dark:to-rose-950/20 rounded-2xl p-5 sm:p-7 border border-slate-200 dark:border-slate-700 text-center">
+              <div id="speakHanzi" class="font-hanSerif text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-2">你好</div>
+              <div id="speakPinyin" class="pinyin-text text-base sm:text-xl font-semibold text-rose-600 dark:text-rose-400 mb-1">nǐ hǎo</div>
+              <div id="speakMeaning" class="text-sm text-slate-600 dark:text-slate-300 mb-3">Xin chào</div>
+              <div id="speakSituationTip" class="text-xs text-amber-800 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60 rounded-xl px-3.5 py-2 max-w-xl mx-auto mb-5"></div>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <button id="listenSampleSpeakBtn" class="px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-slate-800 dark:text-white shadow-sm flex items-center gap-2 transition">
+                  <span>🔊</span>
+                  <span>Nghe mẫu chuẩn</span>
+                </button>
+
+                <button id="recordSpeakBtn" class="px-6 py-3 rounded-2xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-md flex items-center gap-2 transition">
+                  <span>🎤</span>
+                  <span id="recordBtnText">Bắt đầu nói</span>
+                </button>
+              </div>
+
+              <div id="speechResultBox" class="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-700 text-left hidden">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Kết quả nhận diện</span>
+                  <span id="speechScoreBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">Độ khớp: 100%</span>
+                </div>
+                <p class="text-sm text-slate-700 dark:text-slate-200">
+                  Bạn đã nói: <span id="userSpokenText" class="font-han text-base font-bold text-rose-600 dark:text-rose-400"></span>
+                </p>
+                <p id="speechFeedbackText" class="text-xs text-slate-600 dark:text-slate-400 mt-1"></p>
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-slate-200/60 dark:border-slate-700/60 max-w-md mx-auto">
+                <label class="block text-[11px] text-slate-500 dark:text-slate-400 mb-1.5">
+                  Hoặc gõ tiếng Trung để kiểm tra đối chiếu nhanh:
+                </label>
+                <div class="flex gap-2">
+                  <input id="manualSpeakCheckInput" type="text" placeholder="Nhập chữ Hán để so sánh..." class="flex-1 px-3 py-2 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                  <button id="manualSpeakCheckBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 dark:bg-slate-700 text-white hover:bg-slate-900 transition">Kiểm tra</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chế độ 2: Đóng vai phản xạ tình huống thực tế -->
+          <div id="speakRoleplayView" class="hidden space-y-4">
+            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
+              <div>
+                <div id="roleplayScenarioTitle" class="font-bold text-sm text-slate-900 dark:text-white">Tình huống thực tế</div>
+                <div id="roleplayScenarioDesc" class="text-xs text-slate-500 dark:text-slate-400">Nghe người đối thoại hỏi và phản hồi bằng tiếng Trung.</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="prevRoleplayBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">←</button>
+                <span id="roleplayCounter" class="text-xs font-bold px-1.5">1 / 1</span>
+                <button id="nextRoleplayBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">→</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Người đối thoại hỏi / nói</span>
+                    <button id="playRoleplayPromptBtn" class="px-3 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 transition">🔊 Nghe</button>
+                  </div>
+                  <div id="roleplayPartnerHanzi" class="font-han text-lg font-bold text-slate-900 dark:text-white"></div>
+                  <div id="roleplayPartnerPinyin" class="pinyin-text text-xs font-semibold text-rose-600 dark:text-rose-400 mt-0.5"></div>
+                  <div id="roleplayPartnerVi" class="text-xs text-slate-600 dark:text-slate-400 mt-1"></div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-700/70 text-xs text-slate-500 dark:text-slate-400">
+                  Mục tiêu phản xạ: <span id="roleplayGoalVi" class="font-semibold text-slate-700 dark:text-slate-200"></span>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-800/60 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Mẫu trả lời thực tế</span>
+                    <button id="toggleRoleplayHintBtn" class="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">Hiện/Ẩn mẫu</button>
+                  </div>
+                  <div id="roleplayAnswerBox" class="space-y-1">
+                    <div id="roleplayExpectedHanzi" class="font-han text-lg font-bold text-slate-900 dark:text-white"></div>
+                    <div id="roleplayExpectedPinyin" class="pinyin-text text-xs font-semibold text-emerald-700 dark:text-emerald-400"></div>
+                    <div id="roleplayExpectedVi" class="text-xs text-slate-600 dark:text-slate-400"></div>
+                  </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-emerald-200/60 dark:border-emerald-800/50 flex flex-wrap gap-2">
+                  <button id="listenRoleplayExpectedBtn" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-emerald-400 transition">🔊 Nghe đáp án</button>
+                  <button id="recordRoleplayBtn" class="flex-1 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">🎤 Nói phản xạ ngay</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="roleplayResultBox" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. ĐỌC ================= -->
+      <section id="panel-read" class="skill-panel hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white mb-1">Từ vựng trọng tâm & Ví dụ thực tế</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Bấm loa để nghe phát âm, hoặc bấm "Luyện viết chữ" để mở ngay bảng vẽ chữ Hán.</p>
+          <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white mb-3">Điểm ngữ pháp cốt lõi</h3>
+          <div id="grammarList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Bài đọc hiểu ứng dụng</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Tự đọc chữ Hán trước khi bật bản dịch tiếng Việt.</p>
+            </div>
+            <button id="toggleTranslationBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+              Bật/Tắt dịch nghĩa
+            </button>
+          </div>
+          <div id="readingPassageBox" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ================= 4. VIẾT ================= -->
+      <section id="panel-write" class="skill-panel hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Bảng vẽ chữ Hán -->
+          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Bảng luyện viết chữ Hán</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Tập viết bằng chuột hoặc cảm ứng trên lưới ô Mễ Tự Cách.</p>
+              </div>
+              <button id="speakWritingCharBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800">
+                🔊 Đọc chữ
+              </button>
+            </div>
+
+            <div class="mb-3">
+              <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">Chọn chữ Hán trong bài:</div>
+              <div id="charSelectorList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2 rounded-xl mb-3 text-xs">
+              <div>
+                Chữ đang luyện: <span id="writingTargetChar" class="font-hanSerif text-lg font-bold text-rose-600 dark:text-rose-400">你</span>
+                <span id="writingTargetPinyin" class="pinyin-text font-semibold text-slate-600 dark:text-slate-300 ml-1">(nǐ)</span>
+              </div>
+              <span id="writingTargetMeaning" class="font-medium text-slate-600 dark:text-slate-400 truncate max-w-[160px]">— Bạn</span>
+            </div>
+
+            <div class="relative w-full aspect-square max-w-[360px] mx-auto rounded-2xl border-2 border-rose-200 dark:border-rose-900/70 bg-white dark:bg-slate-950 han-grid-bg overflow-hidden select-none touch-none">
+              <div id="watermarkChar" class="pointer-events-none absolute inset-0 flex items-center justify-center font-hanSerif font-bold text-[180px] sm:text-[210px] text-slate-200/75 dark:text-slate-800/65 transition-opacity">
+                你
+              </div>
+              <canvas id="hanziCanvas" class="relative z-10 w-full h-full cursor-crosshair"></canvas>
+            </div>
+
+            <div class="mt-4 space-y-3">
+              <div class="flex items-center justify-between gap-3 text-xs">
+                <label for="penSizeSlider" class="text-slate-600 dark:text-slate-400 font-medium">Độ dày nét vẽ:</label>
+                <span id="penSizeValue" class="font-bold text-rose-600 dark:text-rose-400">11px</span>
+              </div>
+              <input id="penSizeSlider" type="range" min="4" max="24" value="11" class="w-full accent-rose-600 cursor-pointer" />
+
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button id="toggleGuideCharBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  Nét mờ: Bật
+                </button>
+                <button id="clearCanvasBtn" class="flex-1 px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+                  🗑 Xóa bảng vẽ
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Luyện đặt câu & dịch Việt -> Trung -->
+          <div class="lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div>
+                  <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Luyện đặt câu & Dịch Việt – Trung</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">Dịch câu tiếng Việt sang tiếng Trung (chữ Hán hoặc Pinyin) rồi kiểm tra.</p>
+                </div>
+                <button id="nextWritingPromptBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  Câu khác →
+                </button>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/80 dark:border-amber-800/50 mb-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">Câu tiếng Việt cần dịch</div>
+                <div id="promptVietnameseText" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white"></div>
+                <div id="promptHintText" class="text-xs text-amber-700 dark:text-amber-400 mt-1.5"></div>
+              </div>
+
+              <label for="userSentenceInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">
+                Câu tiếng Trung của bạn:
+              </label>
+              <textarea id="userSentenceInput" rows="3" placeholder="Nhập chữ Hán hoặc Pinyin tại đây..." class="w-full p-3.5 rounded-xl font-han text-sm sm:text-base bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500 transition"></textarea>
+
+              <div class="flex flex-wrap items-center gap-2.5 mt-3">
+                <button id="checkSentenceBtn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">
+                  ✓ Kiểm tra câu
+                </button>
+                <button id="revealAnswerBtn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  Xem đáp án mẫu
+                </button>
+              </div>
+
+              <div id="sentenceFeedbackBox" class="mt-4 rounded-xl p-3.5 text-xs sm:text-sm border hidden"></div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+              Mẹo: Khi luyện viết tay trên bảng vẽ, hãy viết từ trên xuống dưới, từ trái qua phải và giữ các nét cân đối trong ô vuông.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KHO DỮ LIỆU CHƯƠNG TRÌNH HỌC TIẾNG TRUNG (HSK 1 -> HSK 6)
+     * Bao gồm từ vựng, mẫu câu giao tiếp thực tế, đóng vai phản xạ, ngữ pháp,
+     * hội thoại, bài đọc hiểu và bài tập dịch câu.
+     * =========================================================================
+     */
+    const CURRICULUM = [
+      {
+        id: 'hsk1-greetings',
+        level: 'HSK 1',
+        group: 'HSK1-2',
+        topic: 'Chào hỏi & Giới thiệu',
+        title: 'Bài 1: Chào hỏi, làm quen & thông tin cá nhân',
+        description: 'Giao tiếp chào hỏi tự nhiên, hỏi tên, quốc tịch, ngôn ngữ và luyện 4 thanh điệu chuẩn xác.',
+        vocab: [
+          { hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'Xin chào', exampleHan: '你好！你叫什么名字？', examplePinyin: 'Nǐ hǎo! Nǐ jiào shénme míngzi?', exampleVi: 'Xin chào! Bạn tên là gì?' },
+          { hanzi: '您好', pinyin: 'nín hǎo', meaning: 'Xin chào (kính ngữ, lịch sự)', exampleHan: '您好，请问王经理在吗？', examplePinyin: 'Nín hǎo, qǐngwèn Wáng jīnglǐ zài ma?', exampleVi: 'Xin chào quý khách/ông/bà, xin hỏi giám đốc Vương có ở đây không?' },
+          { hanzi: '谢谢', pinyin: 'xièxie', meaning: 'Cảm ơn', exampleHan: '非常谢谢你的帮助。', examplePinyin: 'Fēicháng xièxie nǐ de bāngzhù.', exampleVi: 'Rất cảm ơn sự giúp đỡ của bạn.' },
+          { hanzi: '不客气', pinyin: 'bú kèqi', meaning: 'Đừng khách sáo / Không có gì', exampleHan: '“谢谢你！”“不客气！”', examplePinyin: '“Xièxie nǐ!” “Bú kèqi!”', exampleVi: '“Cảm ơn bạn!” “Không có gì!”' },
+          { hanzi: '对不起', pinyin: 'duìbuqǐ', meaning: 'Xin lỗi', exampleHan: '对不起，我来晚了。', examplePinyin: 'Duìbuqǐ, wǒ lái wǎn le.', exampleVi: 'Xin lỗi, tôi đến muộn rồi.' },
+          { hanzi: '没关系', pinyin: 'méi guānxi', meaning: 'Không sao đâu', exampleHan: '没关系，我也刚到。', examplePinyin: 'Méi guānxi, wǒ yě gāng dào.', exampleVi: 'Không sao đâu, mình cũng vừa tới.' },
+          { hanzi: '名字', pinyin: 'míngzi', meaning: 'Tên', exampleHan: '我的名字叫明安。', examplePinyin: 'Wǒ de míngzi jiào Míngʼān.', exampleVi: 'Tên của tôi là Minh An.' },
+          { hanzi: '哪国人', pinyin: 'nǎ guó rén', meaning: 'Người nước nào', exampleHan: '你是哪国人？我是越南人。', examplePinyin: 'Nǐ shì nǎ guó rén? Wǒ shì Yuènán rén.', exampleVi: 'Bạn là người nước nào? Tôi là người Việt Nam.' },
+          { hanzi: '汉语', pinyin: 'Hànyǔ', meaning: 'Tiếng Hán / Tiếng Trung', exampleHan: '你会说汉语吗？我会说一点儿。', examplePinyin: 'Nǐ huì shuō Hànyǔ ma? Wǒ huì shuō yìdiǎnr.', exampleVi: 'Bạn biết nói tiếng Trung không? Mình biết nói một chút.' },
+          { hanzi: '老师', pinyin: 'lǎoshī', meaning: 'Thầy/Cô giáo', exampleHan: '陈老师教我们汉语。', examplePinyin: 'Chén lǎoshī jiāo wǒmen Hànyǔ.', exampleVi: 'Thầy/Cô Trần dạy chúng tôi tiếng Hán.' },
+          { hanzi: '学生', pinyin: 'xuésheng', meaning: 'Học sinh, sinh viên', exampleHan: '我是河内大学的留学生。', examplePinyin: 'Wǒ shì Hénèi Dàxué de liúxuéshēng.', exampleVi: 'Tôi là du học sinh Đại học Hà Nội.' },
+          { hanzi: '再见', pinyin: 'zàijiàn', meaning: 'Tạm biệt', exampleHan: '明天见，再见！', examplePinyin: 'Míngtiān jiàn, zàijiàn!', exampleVi: 'Mai gặp lại, tạm biệt!' }
+        ],
+        spokenPhrases: [
+          { hanzi: '请问，你会说英语还是汉语？', pinyin: 'Qǐngwèn, nǐ huì shuō Yīngyǔ háishi Hànyǔ?', meaning: 'Xin hỏi, bạn biết nói tiếng Anh hay tiếng Trung?', tip: 'Dùng khi bắt chuyện với người nước ngoài hoặc nhân viên dịch vụ.' },
+          { hanzi: '不好意思，我汉语说得不太好。', pinyin: 'Bù hǎoyìsi, wǒ Hànyǔ shuō de bú tài hǎo.', meaning: 'Ngại quá, tiếng Trung của mình nói chưa được tốt lắm.', tip: 'Câu mở đầu hữu ích khi mới giao tiếp thực tế để người bản xứ thông cảm và nói chậm lại.' },
+          { hanzi: '你可以说慢一点儿吗？', pinyin: 'Nǐ kěyǐ shuō màn yìdiǎnr ma?', meaning: 'Bạn có thể nói chậm một chút được không?', tip: 'Dùng ngay khi nghe không kịp tốc độ người bản xứ.' },
+          { hanzi: '很高兴认识你！', pinyin: 'Hěn gāoxìng rènshi nǐ!', meaning: 'Rất vui được làm quen với bạn!', tip: 'Câu chào kết thúc khi mới làm quen bạn mới hoặc đối tác.' }
+        ],
+        roleplayScenarios: [
+          {
+            title: 'Gặp gỡ người bạn mới quốc tế',
+            desc: 'Người bản xứ chủ động chào hỏi và hỏi thăm thông tin cơ bản.',
+            partnerHanzi: '你好！我是张伟，你叫什么名字？你是哪国人？',
+            partnerPinyin: 'Nǐ hǎo! Wǒ shì Zhāng Wěi, nǐ jiào shénme míngzi? Nǐ shì nǎ guó rén?',
+            partnerVi: 'Xin chào! Mình là Trương Vĩ, bạn tên là gì? Bạn là người nước nào?',
+            goalVi: 'Giới thiệu tên của bạn và cho biết bạn là người Việt Nam.',
+            answerHanzi: '你好张伟！我叫明安，我是越南人。很高兴认识你！',
+            answerPinyin: 'Nǐ hǎo Zhāng Wěi! Wǒ jiào Míngʼān, wǒ shì Yuènán rén. Hěn gāoxìng rènshi nǐ!',
+            answerVi: 'Chào Trương Vĩ! Mình tên là Minh An, mình là người Việt Nam. Rất vui được làm quen với bạn!'
+          },
+          {
+            title: 'Nhờ nói chậm lại khi giao tiếp',
+            desc: 'Người đối thoại nói hơi nhanh, bạn cần lịch sự xin nói chậm và rõ hơn.',
+            partnerHanzi: '你来中国多久了？平时喜欢做什么运动？',
+            partnerPinyin: 'Nǐ lái Zhōngguó duō jiǔ le? Píngshí xǐhuan zuò shénme yùndòng?',
+            partnerVi: 'Bạn tới Trung Quốc bao lâu rồi? Bình thường thích chơi môn thể thao nào?',
+            goalVi: 'Lịch sự nói rằng tiếng Trung của bạn còn kém và nhờ nói chậm lại.',
+            answerHanzi: '不好意思，我汉语说得不太好，你可以说慢一点儿吗？',
+            answerPinyin: 'Bù hǎoyìsi, wǒ Hànyǔ shuō de bú tài hǎo, nǐ kěyǐ shuō màn yìdiǎnr ma?',
+            answerVi: 'Ngại quá, tiếng Trung của mình nói chưa tốt lắm, bạn nói chậm một chút được không?'
+          }
+        ],
+        grammar: [
+          {
+            title: 'Cấu trúc hỏi tên & quốc tịch: 叫 / 是',
+            formula: 'Chủ ngữ + 叫 + Tên | Chủ ngữ + 是 + Quốc tịch + 人',
+            explanation: '叫 dùng để gọi tên, 是 dùng để xác định thân phận, nghề nghiệp hoặc quốc tịch.',
+            example: '我叫林娜，我是越南人。(Mình tên là Lâm Na, mình là người Việt Nam.)'
+          },
+          {
+            title: 'Biến điệu của thanh 3 (你 + 好 / 很 + 好)',
+            formula: 'Thanh 3 + Thanh 3 → Thanh 2 + Thanh 3',
+            explanation: 'Khi hai âm tiết mang thanh 3 đứng cạnh nhau, âm tiết thứ nhất đọc thành thanh 2 để phát âm mượt mà.',
+            example: '你好 (ní hǎo), 很好 (hěn hǎo), 可以 (kěyǐ).'
+          },
+          {
+            title: 'Phó từ chỉ mức độ 很 (hěn) & 有一点儿 (yǒu yìdiǎnr)',
+            formula: 'Chủ ngữ + 很 + Tính từ | 有一点儿 + Tính từ tiêu cực',
+            explanation: 'Trong câu tính từ khẳng định thường có 很; 有一点儿 dùng để giảm nhẹ sắc thái (hơi mệt, hơi nhanh).',
+            example: '今天有点儿累。(Hôm nay hơi mệt một chút.)'
+          }
+        ],
+        dialogues: [
+          { speaker: 'A (Lâm Na)', hanzi: '你好！我叫林娜，你叫什么名字？', pinyin: 'Nǐ hǎo! Wǒ jiào Lín Nà, nǐ jiào shénme míngzi?', vi: 'Xin chào! Mình tên là Lâm Na, bạn tên là gì?' },
+          { speaker: 'B (Minh An)', hanzi: '你好，林娜！我叫明安。你是哪国人？', pinyin: 'Nǐ hǎo, Lín Nà! Wǒ jiào Míngʼān. Nǐ shì nǎ guó rén?', vi: 'Chào Lâm Na! Mình tên là Minh An. Bạn là người nước nào?' },
+          { speaker: 'A (Lâm Na)', hanzi: '我是越南人。你来汉语班多久了？', pinyin: 'Wǒ shì Yuènán rén. Nǐ lái Hànyǔ bān duō jiǔ le?', vi: 'Mình là người Việt Nam. Bạn tới lớp tiếng Hán bao lâu rồi?' },
+          { speaker: 'B (Minh An)', hanzi: '我来两个月了。认识你很高兴，我们一起练习吧！', pinyin: 'Wǒ lái liǎng gè yuè le. Rènshi nǐ hěn gāoxìng, wǒmen yìqǐ liànxí ba!', vi: 'Mình tới được hai tháng rồi. Rất vui được làm quen, chúng ta cùng luyện tập nhé!' }
+        ],
+        reading: {
+          title: 'Buổi sáng ở lớp tiếng Trung',
+          paragraphs: [
+            { hanzi: '今天是星期一。王老师说：“同学们，早上好！今天我们学习怎么自我介绍。”', pinyin: 'Jīntiān shì xīngqīyī. Wáng lǎoshī shuō: “Tóngxuémen, zǎoshang hǎo! Jīntiān wǒmen xuéxí zěnme zìwǒ jièshào.”', vi: 'Hôm nay là thứ Hai. Thầy/Cô Vương nói: “Các bạn học, chào buổi sáng! Hôm nay chúng ta học cách tự giới thiệu.”' },
+            { hanzi: '明安和林娜都是越南留学生。他们虽然刚学汉语，但是每天都大声朗读和对话。', pinyin: 'Míngʼān hé Lín Nà dōu shì Yuènán liúxuéshēng. Tāmen suīrán gāng xué Hànyǔ, dànshì měitiān dōu dàshēng lǎngdú hé duìhuà.', vi: 'Minh An và Lâm Na đều là du học sinh Việt Nam. Dù mới học tiếng Hán nhưng ngày nào họ cũng đọc to và luyện đối thoại.' }
+          ]
+        },
+        writingPrompts: [
+          { vi: 'Xin chào, tên của tôi là Minh An, tôi là người Việt Nam.', hint: 'Dùng 你好, 我的名字叫..., 越南人', answerHan: '你好，我的名字叫明安，我是越南人。', answerPinyin: 'nǐ hǎo, wǒ de míngzi jiào míngʼān, wǒ shì yuènán rén' },
+          { vi: 'Ngại quá, bạn nói chậm một chút được không?', hint: 'Dùng 不好意思, 说慢一点儿', answerHan: '不好意思，你可以说慢一点儿吗？', answerPinyin: 'bù hǎoyìsi, nǐ kěyǐ shuō màn yìdiǎnr ma' }
+        ]
+      },
+      {
+        id: 'hsk2-daily-life',
+        level: 'HSK 2',
+        group: 'HSK1-2',
+        topic: 'Sinh hoạt & Mua sắm',
+        title: 'Bài 2: Sinh hoạt hằng ngày, hỏi giá & trả giá',
+        description: 'Nói về thời gian, đi lại, gọi món ăn/đồ uống, hỏi giá cả và thương lượng giá thực tế.',
+        vocab: [
+          { hanzi: '多少钱', pinyin: 'duōshao qián', meaning: 'Bao nhiêu tiền', exampleHan: '这个杯子多少钱？', examplePinyin: 'Zhège bēizi duōshao qián?', exampleVi: 'Cái cốc này bao nhiêu tiền?' },
+          { hanzi: '便宜', pinyin: 'piányi', meaning: 'Rẻ', exampleHan: '这件衣服又好看又便宜。', examplePinyin: 'Zhè jiàn yīfu yòu hǎokàn yòu piányi.', exampleVi: 'Chiếc áo này vừa đẹp vừa rẻ.' },
+          { hanzi: '贵', pinyin: 'guì', meaning: 'Đắt, mắc', exampleHan: '这个有点儿贵，能便宜一点儿吗？', examplePinyin: 'Zhège yǒudiǎnr guì, néng piányi yìdiǎnr ma?', exampleVi: 'Cái này hơi đắt, có thể bớt một chút không?' },
+          { hanzi: '喜欢', pinyin: 'xǐhuan', meaning: 'Thích', exampleHan: '我喜欢喝热茶，不喜欢太甜的。', examplePinyin: 'Wǒ xǐhuan hē rè chá, bù xǐhuan tài tián de.', exampleVi: 'Tôi thích uống trà nóng, không thích loại quá ngọt.' },
+          { hanzi: '现在', pinyin: 'xiànzài', meaning: 'Bây giờ', exampleHan: '现在几点了？我们快迟到了。', examplePinyin: 'Xiànzài jǐ diǎn le? Wǒmen kuài chídào le.', exampleVi: 'Bây giờ mấy giờ rồi? Chúng ta sắp muộn rồi.' },
+          { hanzi: '去', pinyin: 'qù', meaning: 'Đi', exampleHan: '我下午去超市买水果。', examplePinyin: 'Wǒ xiàwǔ qù chāoshì mǎi shuǐguǒ.', exampleVi: 'Buổi chiều tôi đi siêu thị mua trái cây.' },
+          { hanzi: '一起', pinyin: 'yìqǐ', meaning: 'Cùng nhau', exampleHan: '我们一起去吃饭吧。', examplePinyin: 'Wǒmen yìqǐ qù chīfàn ba.', exampleVi: 'Chúng ta cùng đi ăn cơm nhé.' },
+          { hanzi: '菜单', pinyin: 'càidān', meaning: 'Thực đơn (menu)', exampleHan: '服务员，请给我们菜单。', examplePinyin: 'Fúwùyuán, qǐng gěi wǒmen càidān.', exampleVi: 'Nhân viên ơi, làm ơn cho chúng tôi thực đơn.' },
+          { hanzi: '不辣', pinyin: 'bú là', meaning: 'Không cay', exampleHan: '我要一碗牛肉面，不要辣的。', examplePinyin: 'Wǒ yào yì wǎn niúròu miàn, bú yào là de.', exampleVi: 'Tôi gọi một bát mì bò, loại không cay.' },
+          { hanzi: '结账', pinyin: 'jiézhàng', meaning: 'Thanh toán, tính tiền', exampleHan: '老板，结账！可以刷卡吗？', examplePinyin: 'Lǎobǎn, jiézhàng! Kěyǐ shuākǎ ma?', exampleVi: 'Chủ quán ơi, thanh toán! Có thể quẹt thẻ không?' },
+          { hanzi: '地铁', pinyin: 'dìtiě', meaning: 'Tàu điện ngầm', exampleHan: '坐地铁去火车站最快。', examplePinyin: 'Zuò dìtiě qù huǒchēzhàn zuì kuài.', exampleVi: 'Đi tàu điện ngầm ra ga tàu nhanh nhất.' },
+          { hanzi: '试穿', pinyin: 'shìchuān', meaning: 'Mặc thử', exampleHan: '我可以试穿一下这件吗？', examplePinyin: 'Wǒ kěyǐ shìchuān yíxià zhè jiàn ma?', exampleVi: 'Tôi có thể mặc thử chiếc này một chút không?' }
+        ],
+        spokenPhrases: [
+          { hanzi: '这个有点儿贵，能便宜一点儿吗？', pinyin: 'Zhège yǒudiǎnr guì, néng piányi yìdiǎnr ma?', meaning: 'Cái này hơi đắt, có thể bớt một chút không?', tip: 'Câu mặc cả lịch sự, tự nhiên nhất khi mua sắm.' },
+          { hanzi: '我要一杯冰美式，少冰、少糖。', pinyin: 'Wǒ yào yì bēi bīng měishì, shǎo bīng, shǎo táng.', meaning: 'Tôi gọi một ly Americano đá, ít đá, ít đường.', tip: 'Rất thực dụng khi gọi đồ uống tại quán cà phê/trà sữa.' },
+          { hanzi: '请问洗手间在哪儿？', pinyin: 'Qǐngwèn xǐshǒujiān zài nǎr?', meaning: 'Xin hỏi nhà vệ sinh ở đâu ạ?', tip: 'Câu hỏi cần nói lưu loát khi đi ra ngoài.' },
+          { hanzi: '可以微信支付或者支付宝吗？', pinyin: 'Kěyǐ Wēixìn zhīfù huòzhě Zhīfùbǎo ma?', meaning: 'Có thể thanh toán WeChat Pay hoặc Alipay không?', tip: 'Dùng khi thanh toán tại cửa hàng hoặc quán ăn.' }
+        ],
+        roleplayScenarios: [
+          {
+            title: 'Gọi món trong quán ăn',
+            desc: 'Nhân viên hỏi bạn muốn ăn và uống gì.',
+            partnerHanzi: '您好，欢迎光临！请问您想吃什么？要辣的吗？',
+            partnerPinyin: 'Nín hǎo, huānyíng guānglín! Qǐngwèn nín xiǎng chī shénme? Yào là de ma?',
+            partnerVi: 'Xin chào, hoan nghênh quý khách! Xin hỏi quý khách muốn ăn gì? Có ăn cay không?',
+            goalVi: 'Gọi một bát mì bò không cay và một ly nước.',
+            answerHanzi: '我要一碗牛肉面，不要辣的，再要一杯水。',
+            answerPinyin: 'Wǒ yào yì wǎn niúròu miàn, bú yào là de, zài yào yì bēi shuǐ.',
+            answerVi: 'Tôi gọi một bát mì bò, không cay, gọi thêm một ly nước.'
+          },
+          {
+            title: 'Hỏi giá & xin giảm giá khi mua đồ',
+            desc: 'Người bán báo giá món đồ bạn thích.',
+            partnerHanzi: '这件外套质量很好，一百二十块。',
+            partnerPinyin: 'Zhè jiàn wàitào zhìliàng hěn hǎo, yìbǎi èrshí kuài.',
+            partnerVi: 'Chiếc áo khoác này chất lượng rất tốt, 120 tệ.',
+            goalVi: 'Hỏi xem có thể bớt một chút được không và xin mặc thử.',
+            answerHanzi: '有点儿贵，能便宜一点儿吗？我可以试穿一下吗？',
+            answerPinyin: 'Yǒudiǎnr guì, néng piányi yìdiǎnr ma? Wǒ kěyǐ shìchuān yíxià ma?',
+            answerVi: 'Hơi đắt một chút, có thể bớt một chút không? Tôi có thể mặc thử không?'
+          }
+        ],
+        grammar: [
+          {
+            title: 'Trợ từ ngữ khí 吧 (ba) ở cuối câu đề nghị',
+            formula: 'Động từ / Tân ngữ + 吧',
+            explanation: 'Dùng khi rủ rê, đề xuất nhẹ nhàng hoặc đồng ý với một ý kiến.',
+            example: '我们一起去吃饭吧！(Chúng ta cùng đi ăn cơm thôi nào!)'
+          },
+          {
+            title: 'Cấu trúc 又……又…… (yòu ... yòu ...)',
+            formula: '又 + Tính từ/Trạng thái 1 + 又 + Tính từ/Trạng thái 2',
+            explanation: 'Biểu thị hai đặc điểm cùng tồn tại ở một sự vật.',
+            example: '这件衣服又便宜又好看。(Chiếc áo này vừa rẻ vừa đẹp.)'
+          },
+          {
+            title: 'Trật tự thời gian & phương tiện trong câu',
+            formula: 'Chủ ngữ + Thời gian + 坐/骑/开车 + Phương tiện + 去 + Địa điểm',
+            explanation: 'Phương tiện đi lại đứng trước động từ 去 / 来.',
+            example: '我明天早上坐地铁去公司。(Sáng mai tôi đi tàu điện ngầm tới công ty.)'
+          }
+        ],
+        dialogues: [
+          { speaker: 'Khách', hanzi: '请问，这个包多少钱？能便宜一点儿吗？', pinyin: 'Qǐngwèn, zhège bāo duōshao qián? Néng piányi yìdiǎnr ma?', vi: 'Xin hỏi, chiếc túi này bao nhiêu tiền? Có thể bớt một chút không?' },
+          { speaker: 'Nhân viên', hanzi: '原价一百块，现在打八折，八十块，又好看又便宜。', pinyin: 'Yuánjià yìbǎi kuài, xiànzài dǎ bāzhé, bāshí kuài, yòu hǎokàn yòu piányi.', vi: 'Giá gốc 100 tệ, hiện giảm còn 80%, 80 tệ, vừa đẹp vừa rẻ.' },
+          { speaker: 'Khách', hanzi: '好，我要一个。现在几点了？我们还要去吃饭呢！', pinyin: 'Hǎo, wǒ yào yí gè. Xiànzài jǐ diǎn le? Wǒmen hái yào qù chīfàn ne!', vi: 'Được, mình lấy một cái. Bây giờ mấy giờ rồi? Chúng ta còn phải đi ăn cơm nữa!' }
+        ],
+        reading: {
+          title: 'Cuối tuần đi chợ và ăn trưa cùng bạn',
+          paragraphs: [
+            { hanzi: '星期六上午十点，小李和小王坐地铁去市中心。那里有一家很大的超市和很多小吃店。', pinyin: 'Xīngqīliù shàngwǔ shí diǎn, Xiǎo Lǐ hé Xiǎo Wáng zuò dìtiě qù shì zhōngxīn. Nàlǐ yǒu yì jiā hěn dà de chāoshì hé hěn duō xiǎochī diàn.', vi: '10 giờ sáng thứ Bảy, Tiểu Lý và Tiểu Vương đi tàu điện ngầm lên trung tâm thành phố. Ở đó có một siêu thị rất lớn và nhiều quán ăn vặt.' },
+            { hanzi: '中午他们一起去面馆吃午饭，小李点了不辣的牛肉面，小王喝了一杯冰茶，结账一共六十块。', pinyin: 'Zhōngwǔ tāmen yìqǐ qù miànguǎn chī wǔfàn, Xiǎo Lǐ diǎn le bú là de niúròu miàn, Xiǎo Wáng hē le yì bēi bīng chá, jiézhàng yígòng liùshí kuài.', vi: 'Buổi trưa họ cùng đi quán mì ăn trưa, Tiểu Lý gọi mì bò không cay, Tiểu Vương uống một ly trà đá, thanh toán hết tổng cộng 60 tệ.' }
+          ]
+        },
+        writingPrompts: [
+          { vi: 'Cái này hơi đắt, có thể bớt một chút không?', hint: 'Dùng 有点儿贵, 能便宜一点儿吗', answerHan: '这个有点儿贵，能便宜一点儿吗？', answerPinyin: 'zhège yǒudiǎnr guì, néng piányi yìdiǎnr ma' },
+          { vi: 'Bây giờ mấy giờ rồi? Chúng ta cùng đi ăn cơm nhé.', hint: 'Dùng 现在几点了, 一起去吃饭吧', answerHan: '现在几点了？我们一起去吃饭吧。', answerPinyin: 'xiànzài jǐ diǎn le? wǒmen yìqǐ qù chīfàn ba' }
+        ]
+      },
+      {
+        id: 'hsk3-travel-directions',
+        level: 'HSK 3',
+        group: 'HSK3-6',
+        topic: 'Du lịch, hỏi đường & đặt phòng',
+        title: 'Bài 3: Du lịch tự túc, hỏi đường, khách sạn & cảm xúc',
+        description: 'Xử lý tình huống hỏi đường, nhận phòng khách sạn, so sánh lựa chọn và xoay sở khi gặp sự cố.',
+        vocab: [
+          { hanzi: '迷路', pinyin: 'mílù', meaning: 'Bị lạc đường', exampleHan: '我在老街迷路了，请问怎么走？', examplePinyin: 'Wǒ zài lǎojiē mílù le, qǐngwèn zěnme zǒu?', exampleVi: 'Tôi bị lạc ở khu phố cổ, xin hỏi đi thế nào?' },
+          { hanzi: '拐弯', pinyin: 'guǎiwān', meaning: 'Rẽ, quẹo', exampleHan: '往前走，到红绿灯向左拐弯。', examplePinyin: 'Wǎng qián zǒu, dào hónglǜdēng xiàng zuǒ guǎiwān.', exampleVi: 'Đi thẳng về phía trước, tới đèn giao thông thì rẽ trái.' },
+          { hanzi: '预订', pinyin: 'yùdìng', meaning: 'Đặt trước (phòng, vé, bàn)', exampleHan: '我提前在网上预订了两个晚上的房间。', examplePinyin: 'Wǒ tíqián zài wǎngshang yùdìng le liǎng gè wǎnshang de fángjiān.', exampleVi: 'Tôi đã đặt trước phòng cho hai đêm trên mạng.' },
+          { hanzi: '行李', pinyin: 'xíngli', meaning: 'Hành lý', exampleHan: '我的行李箱太重了，能帮忙拿一下吗？', examplePinyin: 'Wǒ de xínglixiāng tài zhòng le, néng bāngmáng ná yíxià ma?', exampleVi: 'Vali hành lý của tôi nặng quá, có thể giúp cầm một chút không?' },
+          { hanzi: '方便', pinyin: 'fāngbiàn', meaning: 'Thuận tiện', exampleHan: '这家酒店离地铁站很近，特别方便。', examplePinyin: 'Zhè jiā jiǔdiàn lí dìtiězhàn hěn jìn, tèbié fāngbiàn.', exampleVi: 'Khách sạn này rất gần ga tàu điện ngầm, đặc biệt thuận tiện.' },
+          { hanzi: '决定', pinyin: 'juédìng', meaning: 'Quyết định', exampleHan: '我们决定明天一早去长城。', examplePinyin: 'Wǒmen juédìng míngtiān yìzǎo qù Chángchéng.', exampleVi: 'Chúng tôi quyết định sáng sớm mai đi Vạn Lý Trường Thành.' },
+          { hanzi: '着急', pinyin: 'zháojí', meaning: 'Lo lắng, vội vàng', exampleHan: '别着急，打车过去只要十五分钟。', examplePinyin: 'Bié zháojí, dǎchē guòqù zhǐyào shíwǔ fēnzhōng.', exampleVi: 'Đừng vội, bắt taxi qua đó chỉ mất 15 phút.' },
+          { hanzi: '清楚', pinyin: 'qīngchu', meaning: 'Rõ ràng', exampleHan: '地图上写得很清楚。', examplePinyin: 'Dìtú shàng xiě de hěn qīngchu.', exampleVi: 'Trên bản đồ ghi rất rõ ràng.' },
+          { hanzi: '护照', pinyin: 'hùzhào', meaning: 'Hộ chiếu', exampleHan: '办理入住需要出示护照。', examplePinyin: 'Bànlǐ rùzhù xūyào chūshì hùzhào.', exampleVi: 'Làm thủ tục nhận phòng cần xuất trình hộ chiếu.' },
+          { hanzi: 'Wi-Fi密码', pinyin: 'Wi-Fi mìmǎ', meaning: 'Mật khẩu Wi-Fi', exampleHan: '请问这里的Wi-Fi密码是多少？', examplePinyin: 'Qǐngwèn zhèlǐ de Wi-Fi mìmǎ shì duōshao?', exampleVi: 'Xin hỏi mật khẩu Wi-Fi ở đây là bao nhiêu?' }
+        ],
+        spokenPhrases: [
+          { hanzi: '请问去博物馆怎么走？坐几路车或者哪条地铁线？', pinyin: 'Qǐngwèn qù bówùguǎn zěnme zǒu? Zuò jǐ lù chē huòzhě nǎ tiáo dìtiěxiàn?', meaning: 'Xin hỏi đi bảo tàng thế nào? Đi xe buýt số mấy hoặc tuyến tàu điện ngầm nào?', tip: 'Câu hỏi đường toàn diện, giúp người bản xứ chỉ phương án nhanh nhất.' },
+          { hanzi: '你好，我预订了今天的房间，姓阮。', pinyin: 'Nǐ hǎo, wǒ yùdìng le jīntiān de fángjiān, xìng Ruǎn.', meaning: 'Xin chào, tôi đã đặt phòng cho hôm nay, họ Nguyễn.', tip: 'Dùng ngay khi tới quầy lễ tân khách sạn.' },
+          { hanzi: '不好意思，我迷路了，请问这儿离火车站远吗？', pinyin: 'Bù hǎoyìsi, wǒ mílù le, qǐngwèn zhèr lí huǒchēzhàn yuǎn ma?', meaning: 'Ngại quá, tôi bị lạc đường, xin hỏi từ đây tới ga tàu có xa không?', tip: 'Dùng khi bị lạc và cần ước lượng khoảng cách.' },
+          { hanzi: '这个景点现在可以进去参观吗？', pinyin: 'Zhège jǐngdiǎn xiànzài kěyǐ jìnqù cānguān ma?', meaning: 'Điểm tham quan này bây giờ có thể vào tham quan không?', tip: 'Dùng khi đến điểm du lịch để kiểm tra giờ mở cửa/vào cửa.' }
+        ],
+        roleplayScenarios: [
+          {
+            title: 'Hỏi đường khi đi du lịch',
+            desc: 'Bạn đứng ở ngã tư và nhờ người qua đường chỉ đường ra ga tàu điện ngầm.',
+            partnerHanzi: '往前走大约两百米，看到银行以后向右拐弯就到了。',
+            partnerPinyin: 'Wǎng qián zǒu dàyuē liǎngbǎi mǐ, kàndào yínháng yǐhòu xiàng yòu guǎiwān jiù dào le.',
+            partnerVi: 'Đi thẳng khoảng 200 mét, nhìn thấy ngân hàng thì rẽ phải là tới.',
+            goalVi: 'Cảm ơn và hỏi lại xem đi bộ mất khoảng bao nhiêu phút.',
+            answerHanzi: '太谢谢你了！请问走过去大概需要几分钟？',
+            answerPinyin: 'Tài xièxie nǐ le! Qǐngwèn zǒu guòqù dàgài xūyào jǐ fēnzhōng?',
+            answerVi: 'Cảm ơn bạn nhiều lắm! Xin hỏi đi bộ qua đó mất khoảng mấy phút?'
+          },
+          {
+            title: 'Nhận phòng tại khách sạn',
+            desc: 'Lễ tân khách sạn chào đón và hỏi thông tin đặt phòng.',
+            partnerHanzi: '您好！欢迎入住，请问您有预订吗？贵姓？',
+            partnerPinyin: 'Nín hǎo! Huānyíng rùzhù, qǐngwèn nín yǒu yùdìng ma? Guìxìng?',
+            partnerVi: 'Xin chào! Chào mừng quý khách nhận phòng, xin hỏi quý khách có đặt trước không? Quý danh là gì?',
+            goalVi: 'Xác nhận đã đặt phòng, báo họ của bạn và hỏi mật khẩu Wi-Fi.',
+            answerHanzi: '有预订，我姓阮。顺便问一下，房间里的Wi-Fi密码是多少？',
+            answerPinyin: 'Yǒu yùdìng, wǒ xìng Ruǎn. Shùnbiàn wèn yíxià, fángjiān lǐ de Wi-Fi mìmǎ shì duōshao?',
+            answerVi: 'Có đặt trước ạ, tôi họ Nguyễn. Tiện hỏi luôn, mật khẩu Wi-Fi trong phòng là bao nhiêu?'
+          }
+        ],
+        grammar: [
+          {
+            title: 'Câu so sánh hơn với 比 (bǐ)',
+            formula: 'A + 比 + B + Tính từ (không dùng 很/非常)',
+            explanation: 'Dùng để so sánh mức độ tính chất hoặc tiện ích giữa hai phương án.',
+            example: '坐地铁比打车便宜。(Đi tàu điện ngầm rẻ hơn đi taxi.)'
+          },
+          {
+            title: 'Bổ ngữ kết quả 清楚 (qīngchu) & 到了 (dào le)',
+            formula: 'Động từ + 清楚 / 到了',
+            explanation: 'Diễn tả hành động đạt đến kết quả rõ ràng hoặc đã tới nơi.',
+            example: '我听清楚了，就在前面。(Tôi nghe rõ rồi, ngay phía trước.)'
+          },
+          {
+            title: 'Cấu trúc 离……很近/很远 (lí ... hěn jìn/yuǎn)',
+            formula: 'A + 离 + B + 很近 / 很远',
+            explanation: 'Diễn tả khoảng cách địa lý giữa địa điểm A và địa điểm B.',
+            example: '酒店离机场不太远。(Khách sạn cách sân bay không xa lắm.)'
+          }
+        ],
+        dialogues: [
+          { speaker: 'Du khách', hanzi: '你好，我预订了今天的双人间，这是我的护照。', pinyin: 'Nǐ hǎo, wǒ yùdìng le jīntiān de shuāngréngjiān, zhè shì wǒ de hùzhào.', vi: 'Xin chào, tôi đã đặt phòng đôi cho hôm nay, đây là hộ chiếu của tôi.' },
+          { speaker: 'Lễ tân', hanzi: '好的，您的房间在五楼，电梯就在那边。早餐是七点到九点半。', pinyin: 'Hǎo de, nín de fángjiān zài wǔ lóu, diàntī jiù zài nàbiān. Zǎocān shì qī diǎn dào jiǔ diǎn bàn.', vi: 'Vâng, phòng của quý khách ở tầng 5, thang máy ngay phía kia. Bữa sáng từ 7 giờ đến 9 giờ 30.' },
+          { speaker: 'Du khách', hanzi: '太好了！请问附近哪儿有好吃的川菜馆？', pinyin: 'Tài hǎo le! Qǐngwèn fùjìn nǎr yǒu hǎochī de Chuāncài guǎn?', vi: 'Tuyệt quá! Xin hỏi gần đây chỗ nào có quán ăn Tứ Xuyên ngon?' }
+        ],
+        reading: {
+          title: 'Một ngày khám phá phố cổ không bị lạc',
+          paragraphs: [
+            { hanzi: '出发前，明安提前查好了地铁线路，还把酒店地址和电话存进了手机里。', pinyin: 'Chūfā qián, Míngʼān tíqián chá hǎo le dìtiě xiànlù, hái bǎ jiǔdiàn dìzhǐ hé diànhuà cún jìn le shǒujī lǐ.', vi: 'Trước khi khởi hành, Minh An tra trước tuyến tàu điện ngầm, đồng thời lưu địa chỉ và số điện thoại khách sạn vào điện thoại.' },
+            { hanzi: '在胡同里逛的时候，他虽然走错了路口，但没有着急，礼貌地向路人问路，很快找到了想去的茶馆。', pinyin: 'Zài hútòng lǐ guàng de shíhou, tā suīrán zǒu cuò le lùkǒu, dàn méiyǒu zháojí, lǐmào de xiàng lùrén wènlù, hěn kuài zhǎo dào le xiǎng qù de cháguǎn.', vi: 'Khi dạo trong ngõ nhỏ, dù đi nhầm ngã rẽ nhưng anh không vội vàng, lịch sự hỏi đường người đi đường và nhanh chóng tìm thấy quán trà muốn tới.' }
+          ]
+        },
+        writingPrompts: [
+          { vi: 'Đừng vội, đi tàu điện ngầm thuận tiện hơn.', hint: 'Dùng 别着急, 比...方便', answerHan: '别着急，坐地铁比开车方便。', answerPinyin: 'bié zháojí, zuò dìtiě bǐ kāichē fāngbiàn' },
+          { vi: 'Tôi đã đặt trước phòng và mang theo hộ chiếu.', hint: 'Dùng 预订, 护照', answerHan: '我已经预订了房间，也带了护照。', answerPinyin: 'wǒ yǐjīng yùdìng le fángjiān, yě dài le hùzhào' }
+        ]
+      },
+      {
+        id: 'hsk4-5-workplace',
+        level: 'HSK 4–5',
+        group: 'HSK3-6',
+        topic: 'Công việc, họp hành & đàm phán',
+        title: 'Bài 4: Giao tiếp công sở, báo cáo tiến độ & đàm phán',
+        description: 'Trao đổi dự án, nêu giải pháp, xử lý trễ hạn lịch sự và trình bày quan điểm chuyên nghiệp.',
+        vocab: [
+          { hanzi: '效率', pinyin: 'xiàolǜ', meaning: 'Hiệu suất', exampleHan: '优化流程能显著提高团队效率。', examplePinyin: 'Yōuhuà liúchéng néng xiǎnzhù tígāo tuánduì xiàolǜ.', exampleVi: 'Tối ưu quy trình có thể nâng cao rõ rệt hiệu suất nhóm.' },
+          { hanzi: '尽管', pinyin: 'jǐnguǎn', meaning: 'Mặc dù', exampleHan: '尽管时间紧张，我们还是按时提交了方案。', examplePinyin: 'Jǐnguǎn shíjiān jǐnzhāng, wǒmen háishi ànshí tíjiāo le fāngʼàn.', exampleVi: 'Mặc dù thời gian gấp gáp, chúng tôi vẫn nộp phương án đúng hạn.' },
+          { hanzi: '建议', pinyin: 'jiànyì', meaning: 'Đề xuất, góp ý', exampleHan: '我有一个建议，我们可以先做小范围测试。', examplePinyin: 'Wǒ yǒu yí gè jiànyì, wǒmen kěyǐ xiān zuò xiǎo fànwéi cèshì.', exampleVi: 'Tôi có một đề xuất, chúng ta có thể thử nghiệm trên phạm vi nhỏ trước.' },
+          { hanzi: '沟通', pinyin: 'gōutōng', meaning: 'Giao tiếp, trao đổi', exampleHan: '跨部门沟通要尽量明确责任和时间节点。', examplePinyin: 'Kuà bùmén gōutōng yào jǐnliàng míngquè zérèn hé shíjiān jiédiǎn.', exampleVi: 'Trao đổi liên phòng ban cần cố gắng làm rõ trách nhiệm và mốc thời gian.' },
+          { hanzi: '解决', pinyin: 'jiějué', meaning: 'Giải quyết', exampleHan: '遇到问题先分析原因，再提出解决方案。', examplePinyin: 'Yùdào wèntí xiān fēnxī yuányīn, zài tíchū jiějué fāngʼàn.', exampleVi: 'Gặp vấn đề hãy phân tích nguyên nhân trước, rồi đưa ra phương án giải quyết.' },
+          { hanzi: '进度', pinyin: 'jìndù', meaning: 'Tiến độ', exampleHan: '目前项目进度符合预期。', examplePinyin: 'Mùqián xiàngmù jìndù fúhé yùqī.', exampleVi: 'Hiện tại tiến độ dự án phù hợp với kỳ vọng.' },
+          { hanzi: '延期', pinyin: 'yánqí', meaning: 'Gia hạn, lùi lịch', exampleHan: '因为资料还在确认，会议延期到下午两点。', examplePinyin: 'Yīnwèi zīliào hái zài quèrèn, huìyì yánqí dào xiàwǔ liǎng diǎn.', exampleVi: 'Vì tài liệu vẫn đang xác nhận, cuộc họp lùi sang 2 giờ chiều.' },
+          { hanzi: '合作', pinyin: 'hézuò', meaning: 'Hợp tác', exampleHan: '期待未来双方有更深入的合作。', examplePinyin: 'Qīdài wèilái shuāngfāng yǒu gèng shēnrù de hézuò.', exampleVi: 'Mong đợi hai bên có sự hợp tác sâu rộng hơn trong tương lai.' },
+          { hanzi: '预算', pinyin: 'yùsuàn', meaning: 'Ngân sách', exampleHan: '这个方案需要控制在预算之内。', examplePinyin: 'Zhège fāngʼàn xūyào kòngzhì zài yùsuàn zhī nèi.', exampleVi: 'Phương án này cần được kiểm soát trong phạm vi ngân sách.' },
+          { hanzi: '确认', pinyin: 'quèrèn', meaning: 'Xác nhận', exampleHan: '麻烦您收到后回复确认一下。', examplePinyin: 'Máfan nín shōudào hòu huífù quèrèn yíxià.', exampleVi: 'Phiền anh/chị sau khi nhận được thì phản hồi xác nhận giúp.' }
+        ],
+        spokenPhrases: [
+          { hanzi: '关于这个问题，我的建议是先对齐目标再分工。', pinyin: 'Guānyú zhège wèntí, wǒ de jiànyì shì xiān duìqí mùbiāo zài fēngōng.', meaning: 'Về vấn đề này, đề xuất của tôi là thống nhất mục tiêu trước rồi mới phân công.', tip: 'Dùng trong cuộc họp khi muốn định hướng cách làm việc rõ ràng.' },
+          { hanzi: '目前进度一切正常，预计明天中午前可以发给您。', pinyin: 'Mùqián jìndù yíqiè zhèngcháng, yùjì míngtiān zhōngwǔ qián kěyǐ fā gěi nín.', meaning: 'Hiện tại tiến độ bình thường, dự kiến trước trưa mai có thể gửi anh/chị.', tip: 'Câu cập nhật tiến độ chuyên nghiệp, ngắn gọn cho quản lý hoặc khách hàng.' },
+          { hanzi: '不好意思，这边遇到一点突发情况，可能需要延期一天。', pinyin: 'Bù hǎoyìsi, zhèbiān yùdào yìdiǎn tūfā qíngkuàng, kěnéng xūyào yánqí yì tiān.', meaning: 'Xin lỗi, phía bên em gặp chút tình huống phát sinh, có thể cần lùi lại một ngày.', tip: 'Khéo léo báo trễ hạn kèm lý do cụ thể.' },
+          { hanzi: '您看这样安排是否方便？如果有任何调整请随时告诉我。', pinyin: 'Nín kàn zhèyàng ānpái shìfǒu fāngbiàn? Rúguǒ yǒu rènhé tiáozhěng qǐng suíshí gàosu wǒ.', meaning: 'Anh/chị thấy sắp xếp như vậy có thuận tiện không? Nếu có điều chỉnh gì cứ báo em bất cứ lúc nào.', tip: 'Câu chốt lịch sự khi hẹn lịch hoặc gửi kế hoạch cho đối tác.' }
+        ],
+        roleplayScenarios: [
+          {
+            title: 'Báo cáo tiến độ công việc trong cuộc họp',
+            desc: 'Quản lý hỏi tình hình hoàn thành báo cáo tuần này.',
+            partnerHanzi: '小陈，这周的汇报材料准备得怎么样了？进度跟得上吗？',
+            partnerPinyin: 'Xiǎo Chén, zhè zhōu de huìbào cáiliào zhǔnbèi de zěnmeyàng le? Jìndù gēn de shàng ma?',
+            partnerVi: 'Tiểu Trần, tài liệu báo cáo tuần này chuẩn bị thế nào rồi? Tiến độ có theo kịp không?',
+            goalVi: 'Báo cáo rằng đã xong 80% và sẽ hoàn thành trước buổi chiều.',
+            answerHanzi: '报告已经完成百分之八十了，今天下午之前一定发给您确认。',
+            answerPinyin: 'Bàogào yǐjīng wánchéng bǎifēnzhī bāshí le, jīntiān xiàwǔ zhīqián yídìng fā gěi nín quèrèn.',
+            answerVi: 'Báo cáo đã hoàn thành 80% rồi, trước chiều nay nhất định sẽ gửi anh/chị xác nhận.'
+          },
+          {
+            title: 'Đề xuất giải pháp khi ngân sách hạn chế',
+            desc: 'Đồng nghiệp lo ngại chi phí vượt dự toán.',
+            partnerHanzi: '这个方案效果很好，不过预算可能有点儿紧，怎么办？',
+            partnerPinyin: 'Zhège fāngʼàn xiàoguǒ hěn hǎo, búguò yùsuàn kěnéng yǒudiǎnr jǐn, zěnme bàn?',
+            partnerVi: 'Phương án này hiệu quả rất tốt, nhưng ngân sách có lẽ hơi eo hẹp, làm sao đây?',
+            goalVi: 'Đề xuất làm giai đoạn 1 trước và tối ưu chi phí.',
+            answerHanzi: '我建议先做第一期，控制好成本，等看到效果后再扩大投入。',
+            answerPinyin: 'Wǒ jiànyì xiān zuò dì yī qī, kòngzhì hǎo chéngběn, děng kàndào xiàoguǒ hòu zài kuòdà tóurù.',
+            answerVi: 'Em đề xuất làm giai đoạn 1 trước, kiểm soát tốt chi phí, đợi thấy hiệu quả rồi mới mở rộng đầu tư.'
+          }
+        ],
+        grammar: [
+          {
+            title: 'Liên từ 尽管……还是/但是……',
+            formula: '尽管 + Vế nhượng bộ, + (Chủ ngữ) + 还是/但是 + Vế chính',
+            explanation: 'Nhấn mạnh sự nhượng bộ nhưng kết quả vẫn giữ nguyên hoặc diễn ra theo hướng khác.',
+            example: '尽管任务很重，大家还是按时完成了。(Mặc dù nhiệm vụ nặng nhưng mọi người vẫn làm xong đúng hạn.)'
+          },
+          {
+            title: 'Cấu trúc nhấn mạnh 是……的',
+            formula: 'Chủ ngữ + 是 + (Thời gian/Địa điểm/Cách thức) + Động từ + 的',
+            explanation: 'Nhấn mạnh chi tiết như thời gian, địa điểm hoặc phương thức của hành động đã xảy ra.',
+            example: '这个方案是我们昨天开会确定的。(Phương án này là do chúng tôi họp và chốt vào hôm qua.)'
+          },
+          {
+            title: 'Cấu trúc 把 (bǎ) câu xử lý tân ngữ',
+            formula: 'Chủ ngữ + 把 + Tân ngữ + Động từ + Thành phần bổ sung',
+            explanation: 'Dùng khi nhấn mạnh cách xử lý hoặc kết quả tác động lên một đối tượng xác định.',
+            example: '请把今天的会议纪要发给大家。(Vui lòng gửi biên bản họp hôm nay cho mọi người.)'
+          }
+        ],
+        dialogues: [
+          { speaker: 'Trưởng nhóm', hanzi: '客户希望本周五前看到初稿，目前进度如何？', pinyin: 'Kèhù xīwàng běn zhōuwǔ qián kàndào chūgǎo, mùqián jìndù rúhé?', vi: 'Khách hàng mong muốn thấy bản nháp trước thứ Sáu tuần này, hiện tiến độ ra sao?' },
+          { speaker: 'Thành viên', hanzi: '尽管中间改了一次需求，但我们调整了分工，明天就能完成初稿。', pinyin: 'Jǐnguǎn zhōngjiān gǎi le yí cì xūqiú, dàn wǒmen tiáozhěng le fēngōng, míngtiān jiù néng wánchéng chūgǎo.', vi: 'Mặc dù giữa chừng có đổi yêu cầu một lần, nhưng chúng tôi đã điều chỉnh phân công, ngày mai là hoàn thành bản nháp.' },
+          { speaker: 'Trưởng nhóm', hanzi: '很好，发之前咱们再快速沟通确认一下细节。', pinyin: 'Hěn hǎo, fā zhīqián zánmen zài kuàisù gōutōng quèrèn yíxià xìjié.', vi: 'Tốt lắm, trước khi gửi mình trao đổi nhanh xác nhận lại các chi tiết nhé.' }
+        ],
+        reading: {
+          title: 'Giao tiếp hiệu quả giúp giảm áp lực dự án',
+          paragraphs: [
+            { hanzi: '很多项目拖延，并不是因为成员不努力，而是前期需求没有沟通清楚。', pinyin: 'Hěn duō xiàngmù tuōyán, bú shì yīnwèi chéngyuán bù nǔlì, ér shì qiánqī xūqiú méiyǒu gōutōng qīngchu.', vi: 'Nhiều dự án bị chậm trễ không phải vì thành viên thiếu nỗ lực, mà vì yêu cầu giai đoạn đầu chưa được trao đổi rõ ràng.' },
+            { hanzi: '在团队中养成及时同步进度和主动提出建议的习惯，能让合作更加顺畅。', pinyin: 'Zài tuánduì zhōng yǎngchéng jíshí tóngbù jìndù hé zhǔdòng tíchū jiànyì de xíguàn, néng ràng hézuò gèngjiā shùnchàng.', vi: 'Hình thành thói quen đồng bộ tiến độ kịp thời và chủ động đề xuất giải pháp trong nhóm giúp hợp tác trôi chảy hơn.' }
+          ]
+        },
+        writingPrompts: [
+          { vi: 'Chúng ta cần giải quyết vấn đề này càng sớm càng tốt.', hint: 'Dùng 尽快解决, 问题', answerHan: '我们需要尽快解决这个问题。', answerPinyin: 'wǒmen xūyào jǐnkuài jiějué zhège wèntí' },
+          { vi: 'Mặc dù thời gian gấp gáp, chúng tôi vẫn hoàn thành đúng hạn.', hint: 'Dùng 尽管, 还是按时完成', answerHan: '尽管时间紧张，我们还是按时完成了。', answerPinyin: 'jǐnguǎn shíjiān jǐnzhāng, wǒmen háishi ànshí wánchéng le' }
+        ]
+      },
+      {
+        id: 'hsk6-advanced-discourse',
+        level: 'HSK 6',
+        group: 'HSK3-6',
+        topic: 'Diễn ngôn, tranh luận & phân tích sâu',
+        title: 'Bài 5: Tranh luận chuyên sâu, sắc thái ngôn ngữ & diễn đạt cao cấp',
+        description: 'Sử dụng thành ngữ/từ vựng trang trọng HSK 6, phản biện lập luận và diễn đạt sắc thái tinh tế.',
+        vocab: [
+          { hanzi: '循序渐进', pinyin: 'xún xù jiàn jìn', meaning: 'Tuần tự tiệm tiến, từng bước một', exampleHan: '掌握一门语言需要循序渐进，切忌急于求成。', examplePinyin: 'Zhǎngwò yì mén yǔyán xūyào xún xù jiàn jìn, qièjì jí yú qiú chéng.', exampleVi: 'Làm chủ một ngôn ngữ cần từng bước tuần tự, tránh nóng vội đốt cháy giai đoạn.' },
+          { hanzi: '洞察', pinyin: 'dòngchá', meaning: 'Nhìn thấu, thấu triệt', exampleHan: '敏锐的洞察力有助于把握时代趋势。', examplePinyin: 'Mǐnruì de dòngchálì yǒuzhùyú bǎwò shídài qūshì.', exampleVi: 'Khả năng thấu triệt sắc bén giúp nắm bắt xu hướng thời đại.' },
+          { hanzi: '兼顾', pinyin: 'jiāngù', meaning: 'Vừa chăm lo/đáp ứng cả hai mặt', exampleHan: '城市规划应当兼顾经济发展与生态保护。', examplePinyin: 'Chéngshì guīhuà yīngdāng jiāngù jīngjì fāzhǎn yǔ shēngtài bǎohù.', exampleVi: 'Quy hoạch đô thị nên cân đối hài hòa giữa phát triển kinh tế và bảo vệ sinh thái.' },
+          { hanzi: '渊博', pinyin: 'yuānbó', meaning: 'Uyên bác, sâu rộng', exampleHan: '这位学者学识渊博，见解独到。', examplePinyin: 'Zhè wèi xuézhě xuéshí yuānbó, jiànjiě dúdào.', exampleVi: 'Học giả này kiến thức uyên bác, góc nhìn độc đáo.' },
+          { hanzi: '潜移默化', pinyin: 'qián yí mò huà', meaning: 'Thấm nhuần, tác động âm thầm', exampleHan: '阅读习惯会在潜移默化中塑造人的思维方式。', examplePinyin: 'Yuèdú xíguàn huì zài qián yí mò huà zhōng sùzào rén de sīwéi fāngshì.', exampleVi: 'Thói quen đọc sách sẽ âm thầm định hình tư duy của con người qua thời gian.' },
+          { hanzi: '毋庸置疑', pinyin: 'wú yōng zhì yí', meaning: 'Không còn nghi ngờ gì nữa', exampleHan: '跨文化交流的价值毋庸置疑。', examplePinyin: 'Kuà wénhuà jiāoliú de jiàzhí wú yōng zhì yí.', exampleVi: 'Giá trị của giao lưu đa văn hóa là điều không cần bàn cãi.' },
+          { hanzi: '因地制宜', pinyin: 'yīn dì zhì yí', meaning: 'Tùy theo điều kiện thực tế từng nơi mà áp dụng', exampleHan: '推广经验应当因地制宜，不能生搬硬套。', examplePinyin: 'Tuīguǎng jīngyàn yīngdāng yīn dì zhì yí, bù néng shēngbān yìngtào.', exampleVi: 'Nhân rộng kinh nghiệm cần tùy điều kiện từng nơi, không thể máy móc rập khuôn.' },
+          { hanzi: '辩证', pinyin: 'biànzhèng', meaning: 'Biện chứng, đa chiều', exampleHan: '看待新技术需要保持辩证的眼光。', examplePinyin: 'Kàndài xīn jìshù xūyào bǎochí biànzhèng de yǎnguāng.', exampleVi: 'Nhìn nhận công nghệ mới cần giữ góc nhìn biện chứng.' }
+        ],
+        spokenPhrases: [
+          { hanzi: '我理解这个观点，不过从长远来看，我们还得兼顾可持续性。', pinyin: 'Wǒ lǐjiě zhège guāndiǎn, búguò cóng chángyuǎn lái kàn, wǒmen hái děi jiāngù kěchíxùxìng.', meaning: 'Tôi hiểu quan điểm này, tuy nhiên nhìn về lâu dài, chúng ta vẫn phải cân nhắc tính bền vững.', tip: 'Mẫu câu phản biện lịch sự, sắc sảo trong thảo luận chuyên sâu.' },
+          { hanzi: '不能一概而论，具体情况还得因地制宜地分析。', pinyin: 'Bù néng yígàiʼérlùn, jùtǐ qíngkuàng hái děi yīn dì zhì yí de fēnxī.', meaning: 'Không thể đánh đồng tất cả, tình huống cụ thể vẫn cần phân tích tùy từng hoàn cảnh.', tip: 'Dùng khi phản bác nhận định vơ đũa cả nắm.' },
+          { hanzi: '这一点毋庸置疑，但真正落地时还要看执行细节。', pinyin: 'Zhè yìdiǎn wú yōng zhì yí, dàn zhēnzhèng luòdì shí hái yào kàn zhíxíng xìjié.', meaning: 'Điểm này không có gì phải bàn cãi, nhưng khi triển khai thực tế vẫn phải xem chi tiết thực thi.', tip: 'Chuyển ý từ đồng thuận sang trọng tâm thực tế rất tự nhiên.' }
+        ],
+        roleplayScenarios: [
+          {
+            title: 'Phản biện & cân bằng quan điểm trong thảo luận',
+            desc: 'Người đối thoại cho rằng tốc độ là yếu tố quyết định tất cả.',
+            partnerHanzi: '现在市场变化太快，我觉得抢速度比什么都重要，慢一步就可能失去机会。',
+            partnerPinyin: 'Xiànzài shìchǎng biànhuà tài kuài, wǒ juéde qiǎng sùdù bǐ shénme dōu zhòngyào, màn yí bù jiù kěnéng shīqù jīhuì.',
+            partnerVi: 'Thị trường hiện biến đổi quá nhanh, tôi cho rằng giành tốc độ quan trọng hơn mọi thứ, chậm một bước có thể mất cơ hội.',
+            goalVi: 'Đồng ý về tốc độ nhưng nhấn mạnh cần hài hòa chất lượng và đi từng bước vững chắc.',
+            answerHanzi: '抢时间确实重要，不过我们也要兼顾质量，循序渐进地推进才稳妥。',
+            answerPinyin: 'Qiǎng shíjiān quèshí zhòngyào, búguò wǒmen yě yào jiāngù zhìliàng, xún xù jiàn jìn de tuījìn cái wěntuǒ.',
+            answerVi: 'Tranh thủ thời gian đúng là quan trọng, nhưng chúng ta cũng cần cân nhắc chất lượng, tiến triển từng bước mới vững chắc.'
+          }
+        ],
+        grammar: [
+          {
+            title: 'Cấu trúc 切忌…… (qièjì — tuyệt đối kiêng/tránh)',
+            formula: '切忌 + Hành vi / Thái độ tiêu cực',
+            explanation: 'Dùng trong văn viết trang trọng hoặc phát biểu để cảnh báo điều cần tuyệt đối tránh.',
+            example: '做分析切忌脱离实际。(Làm phân tích tuyệt đối tránh xa rời thực tế.)'
+          },
+          {
+            title: 'Kết cấu song hành cô đọng',
+            formula: 'Vế 1 cân đối nhịp điệu + Vế 2 cân đối nhịp điệu',
+            explanation: 'Tạo nhịp điệu mạch lạc, thuyết phục trong diễn thuyết và phân tích nâng cao.',
+            example: '既要仰望星空，也要脚踏实地。(Vừa hướng tới bầu trời sao, vừa vững bước trên mặt đất.)'
+          }
+        ],
+        dialogues: [
+          { speaker: 'Diễn giả A', hanzi: '人工智能正在重塑工作方式，但独立的洞察与判断力依然不可替代。', pinyin: 'Réngōng zhìnéng zhèngzài chóngsù gōngzuò fāngshì, dàn dúlì de dòngchá yǔ pànduànlì yīrán bùkě tìdài.', vi: 'Trí tuệ nhân tạo đang tái định hình phương thức làm việc, nhưng năng lực thấu triệt và phán đoán độc lập vẫn không thể thay thế.' },
+          { speaker: 'Diễn giả B', hanzi: '毋庸置疑，技术能提升效率，但唯有因地制宜并兼顾人文关怀，才能走得更远。', pinyin: 'Wú yōng zhì yí, jìshù néng tíshēng xiàolǜ, dàn wéiyǒu yīn dì zhì yí bìng jiāngù rénwén guānhuái, cáinéng zǒu de gèng yuǎn.', vi: 'Không còn nghi ngờ gì, công nghệ nâng cao hiệu suất, nhưng chỉ khi tùy bối cảnh thực tế và hài hòa yếu tố nhân văn mới đi được xa hơn.' }
+        ],
+        reading: {
+          title: 'Chiều sâu của ngôn ngữ và tư duy phản biện',
+          paragraphs: [
+            { hanzi: '语言不仅是信息传递的工具，更反映了思考问题的角度与深度。', pinyin: 'Yǔyán bùjǐn shì xìnxī chuándì de gōngjù, gèng fǎnyìng le sīkǎo wèntí de jiǎodù yǔ shēndù.', vi: 'Ngôn ngữ không chỉ là công cụ truyền tải thông tin, mà còn phản ánh góc nhìn và chiều sâu khi tư duy vấn đề.' },
+            { hanzi: '在复杂议题中学会兼顾多方因素、避免绝对化表达，是高级口语与写作的关键。', pinyin: 'Zài fùzá yìtí zhōng xuéhuì jiāngù duōfāng yīnsù, bìmiǎn juéduìhuà biǎodá, shì gāojí kǒuyǔ yǔ xiězuò de guānjiàn.', vi: 'Học cách cân nhắc đa yếu tố và tránh diễn đạt tuyệt đối hóa trong các chủ đề phức tạp là chìa khóa cho nói và viết trình độ cao.' }
+          ]
+        },
+        writingPrompts: [
+          { vi: 'Học tập cần tuần tự từng bước, tuyệt đối tránh nóng vội.', hint: 'Dùng 循序渐进, 切忌', answerHan: '学习需要循序渐进，切忌急于求成。', answerPinyin: 'xuéxí xūyào xúnxùjiànjìn, qièjì jí yú qiú chéng' },
+          { vi: 'Cần cân đối hài hòa giữa hiệu suất và chất lượng.', hint: 'Dùng 兼顾, 效率', answerHan: '我们需要兼顾效率与质量。', answerPinyin: 'wǒmen xūyào jiāngù xiàolǜ yǔ zhìliàng' }
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * QUẢN LÝ TRẠNG THÁI (STATE) & LƯU TRỮ LOCALSTORAGE CÓ XỬ LÝ LỖI
+     * =========================================================================
+     */
+    const STORAGE_KEY = 'han_ngu_toan_dien_index_v1';
+
+    const defaultState = {
+      darkMode: false,
+      xp: 0,
+      completedLessons: [],
+      currentLessonId: CURRICULUM[0].id,
+      currentSkill: 'listen',
+      levelFilter: 'ALL',
+      searchQuery: '',
+      showPinyin: true,
+      blindListening: false,
+      showTranslation: true,
+      showWatermark: true,
+      speechRate: 1.0,
+      speakMode: 'drill',
+      speakIndex: 0,
+      roleplayIndex: 0,
+      showRoleplayAnswer: true,
+      writingPromptIndex: 0,
+      selectedWritingChar: '你',
+      penSize: 11
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch (err) {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Bỏ qua nếu trình duyệt chặn localStorage
+      }
+    }
+
+    /**
+     * Hiển thị thông báo nổi thay thế alert()
+     */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const colorMap = {
+        success: 'bg-emerald-600 text-white',
+        warn: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 text-white dark:bg-slate-700'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `${colorMap[type] || colorMap.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-all`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    /**
+     * =========================================================================
+     * PHÁT ÂM TIẾNG TRUNG (WEB SPEECH SYNTHESIS)
+     * =========================================================================
+     */
+    let isPlayingSequence = false;
+
+    function stopSpeaking() {
+      isPlayingSequence = false;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (err) {
+        // Bỏ qua lỗi từ trình duyệt
+      }
+    }
+
+    function pickChineseVoice() {
+      try {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        return (
+          voices.find(v => /zh[-_]CN/i.test(v.lang)) ||
+          voices.find(v => /^zh/i.test(v.lang)) ||
+          null
+        );
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function speakChinese(text, onEndCallback) {
+      if (!text) return;
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt của bạn không hỗ trợ đọc văn bản tiếng Trung.', 'warn');
+        if (typeof onEndCallback === 'function') onEndCallback();
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = Number(state.speechRate) || 1.0;
+
+        const voice = pickChineseVoice();
+        if (voice) utterance.voice = voice;
+
+        utterance.onend = () => {
+          if (typeof onEndCallback === 'function') onEndCallback();
+        };
+        utterance.onerror = () => {
+          if (typeof onEndCallback === 'function') onEndCallback();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        showToast('Không thể phát âm thanh lúc này.', 'warn');
+        if (typeof onEndCallback === 'function') onEndCallback();
+      }
+    }
+
+    function highlightDialogueRow(index, active) {
+      const rows = document.querySelectorAll('.dialogue-item-card');
+      rows.forEach((row, idx) => {
+        if (idx === index && active) {
+          row.classList.add('ring-2', 'ring-rose-500', 'bg-rose-50/60', 'dark:bg-rose-950/30');
+        } else {
+          row.classList.remove('ring-2', 'ring-rose-500', 'bg-rose-50/60', 'dark:bg-rose-950/30');
+        }
+      });
+    }
+
+    function playDialogueSequence(dialogues) {
+      if (!Array.isArray(dialogues) || dialogues.length === 0) return;
+      stopSpeaking();
+      isPlayingSequence = true;
+
+      let idx = 0;
+      const playNext = () => {
+        if (!isPlayingSequence || idx >= dialogues.length) {
+          isPlayingSequence = false;
+          highlightDialogueRow(-1, false);
+          return;
+        }
+        highlightDialogueRow(idx, true);
+        const currentIdx = idx;
+        idx++;
+        speakChinese(dialogues[currentIdx].hanzi, () => {
+          highlightDialogueRow(currentIdx, false);
+          if (isPlayingSequence) {
+            setTimeout(playNext, 350);
+          }
+        });
+      };
+
+      playNext();
+    }
+
+    /**
+     * =========================================================================
+     * HÀM HỖ TRỢ CHUNG & GIAO DIỆN
+     * =========================================================================
+     */
+    function getCurrentLesson() {
+      return CURRICULUM.find(l => l.id === state.currentLessonId) || CURRICULUM[0];
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.darkMode) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+      redrawCanvas();
+    }
+
+    function updateHeaderStats() {
+      document.getElementById('xpDisplay').textContent = `${state.xp} XP`;
+      document.getElementById('completedCountDisplay').textContent = state.completedLessons.length;
+      document.getElementById('pinyinStateLabel').textContent = state.showPinyin ? 'Bật' : 'Tắt';
+
+      const lesson = getCurrentLesson();
+      const isDone = state.completedLessons.includes(lesson.id);
+      const badge = document.getElementById('completedBadge');
+      const completeBtn = document.getElementById('markCompleteBtn');
+
+      if (isDone) {
+        badge.classList.remove('hidden');
+        completeBtn.textContent = '✓ Đã hoàn thành';
+        completeBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 transition';
+      } else {
+        badge.classList.add('hidden');
+        completeBtn.textContent = 'Hoàn thành bài (+50 XP)';
+        completeBtn.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition';
+      }
+    }
+
+    function applyPinyinVisibility() {
+      document.querySelectorAll('.pinyin-text').forEach(el => {
+        el.style.display = state.showPinyin ? '' : 'none';
+      });
+      document.getElementById('pinyinStateLabel').textContent = state.showPinyin ? 'Bật' : 'Tắt';
+    }
+
+    /**
+     * =========================================================================
+     * RENDER SIDEBAR BÀI HỌC
+     * =========================================================================
+     */
+    function renderLessonSidebar() {
+      const container = document.getElementById('lessonList');
+      const q = state.searchQuery.trim().toLowerCase();
+
+      const filtered = CURRICULUM.filter(lesson => {
+        const matchGroup = state.levelFilter === 'ALL' || lesson.group === state.levelFilter;
+        if (!matchGroup) return false;
+        if (!q) return true;
+        const inTitle = lesson.title.toLowerCase().includes(q) || lesson.topic.toLowerCase().includes(q) || lesson.level.toLowerCase().includes(q);
+        const inVocab = lesson.vocab.some(v => v.hanzi.includes(q) || v.pinyin.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q));
+        return inTitle || inVocab;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Không tìm thấy bài học phù hợp.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(lesson => {
+        const active = lesson.id === state.currentLessonId;
+        const done = state.completedLessons.includes(lesson.id);
+        return `
+          <button data-lesson-id="${lesson.id}" class="lesson-item-btn w-full text-left p-3 rounded-xl border transition ${
+            active
+              ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-700 shadow-xs'
+              : 'bg-slate-50/70 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${
+                active
+                  ? 'bg-rose-600 text-white'
+                  : 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700'
+              }">${lesson.level}</span>
+              ${done ? '<span class="text-xs font-bold text-emerald-600 dark:text-emerald-400">✓ Xong</span>' : ''}
+            </div>
+            <div class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-1">${lesson.title}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${lesson.topic}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.lesson-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectLesson(btn.dataset.lessonId);
+          if (typeof window.closeMobileSidebar === 'function') {
+            window.closeMobileSidebar();
+          }
+        });
+      });
+    }
+
+    function selectLesson(lessonId) {
+      stopSpeaking();
+      state.currentLessonId = lessonId;
+      state.speakIndex = 0;
+      state.roleplayIndex = 0;
+      state.writingPromptIndex = 0;
+
+      const lesson = getCurrentLesson();
+      state.selectedWritingChar = lesson.vocab[0]?.hanzi?.[0] || '你';
+
+      saveState();
+      renderLessonSidebar();
+      renderCurrentLesson();
+    }
+
+    /**
+     * =========================================================================
+     * RENDER NỘI DUNG 4 KỸ NĂNG
+     * =========================================================================
+     */
+    function renderCurrentLesson() {
+      const lesson = getCurrentLesson();
+
+      document.getElementById('currentLevelBadge').textContent = lesson.level;
+      document.getElementById('currentTopicTag').textContent = lesson.topic;
+      document.getElementById('currentLessonTitle').textContent = lesson.title;
+      document.getElementById('currentLessonDesc').textContent = lesson.description;
+
+      updateHeaderStats();
+      renderListeningTab(lesson);
+      renderSpeakingTab(lesson);
+      renderReadingTab(lesson);
+      renderWritingTab(lesson);
+      applyPinyinVisibility();
+    }
+
+    function switchSkillTab(skillName) {
+      stopSpeaking();
+      state.currentSkill = skillName;
+      saveState();
+
+      document.querySelectorAll('.skill-tab').forEach(btn => {
+        const isSelected = btn.dataset.skill === skillName;
+        btn.className = isSelected
+          ? 'skill-tab active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition'
+          : 'skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+
+      document.querySelectorAll('.skill-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `panel-${skillName}`);
+      });
+
+      if (skillName === 'write') {
+        resizeCanvas();
+      }
+    }
+
+    // --- 1. NGHE ---
+    let currentQuizIndex = 0;
+
+    function renderListeningTab(lesson) {
+      const dialogueContainer = document.getElementById('dialogueList');
+      const blindBtn = document.getElementById('toggleBlindListenBtn');
+      if (blindBtn) {
+        blindBtn.textContent = `Chế độ nghe mù: ${state.blindListening ? 'Bật' : 'Tắt'}`;
+      }
+
+      dialogueContainer.innerHTML = lesson.dialogues.map((d, idx) => `
+        <div class="dialogue-item-card flex items-start justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 transition">
+          <div class="space-y-1 min-w-0">
+            <div class="text-xs font-bold text-rose-600 dark:text-rose-400">${d.speaker}</div>
+            <div class="dialogue-reveal-han font-han text-base sm:text-lg font-bold text-slate-900 dark:text-white ${state.blindListening ? 'blur-xs select-none' : ''}">${d.hanzi}</div>
+            <div class="dialogue-reveal-py pinyin-text text-xs sm:text-sm font-medium text-amber-700 dark:text-amber-300 ${state.blindListening ? 'blur-xs select-none' : ''}">${d.pinyin}</div>
+            <div class="dialogue-reveal-vi text-xs text-slate-600 dark:text-slate-400 ${state.blindListening ? 'hidden' : ''}">${d.vi}</div>
+            ${state.blindListening ? `<button data-reveal-idx="${idx}" class="reveal-line-btn text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline pt-1">👁 Hiện câu này</button>` : ''}
+          </div>
+          <button data-speak-text="${encodeURIComponent(d.hanzi)}" class="speak-single-btn shrink-0 p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-rose-600 dark:text-rose-400 shadow-2xs transition" title="Nghe câu này">
+            🔊
+          </button>
+        </div>
+      `).join('');
+
+      dialogueContainer.querySelectorAll('.speak-single-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          speakChinese(decodeURIComponent(btn.dataset.speakText));
+        });
+      });
+
+      dialogueContainer.querySelectorAll('.reveal-line-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.dialogue-item-card');
+          card.querySelectorAll('.dialogue-reveal-han, .dialogue-reveal-py').forEach(el => el.classList.remove('blur-xs', 'select-none'));
+          const viEl = card.querySelector('.dialogue-reveal-vi');
+          if (viEl) viEl.classList.remove('hidden');
+          btn.remove();
+        });
+      });
+
+      renderListeningQuiz(lesson);
+    }
+
+    function renderListeningQuiz(lesson) {
+      const box = document.getElementById('listeningQuizBox');
+      const items = lesson.vocab;
+      const target = items[currentQuizIndex % items.length];
+
+      const distractors = CURRICULUM
+        .flatMap(l => l.vocab)
+        .filter(v => v.meaning !== target.meaning)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      box.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Nghe từ & chọn nghĩa tiếng Việt</span>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Bấm nút loa để nghe phát âm tiếng Trung trước khi chọn.</p>
+          </div>
+          <button id="playQuizAudioBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white flex items-center gap-1.5 self-start sm:self-auto transition">
+            <span>🔊</span>
+            <span>Nghe từ vựng</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="quizOptionsGrid">
+          ${options.map(opt => `
+            <button data-meaning="${opt.meaning}" class="quiz-opt-btn text-left p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 transition">
+              ${opt.meaning}
+            </button>
+          `).join('')}
+        </div>
+        <div id="quizResultMsg" class="mt-3 text-xs sm:text-sm font-semibold hidden"></div>
+      `;
+
+      document.getElementById('playQuizAudioBtn').addEventListener('click', () => {
+        speakChinese(target.hanzi);
+      });
+
+      box.querySelectorAll('.quiz-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const msgEl = document.getElementById('quizResultMsg');
+          msgEl.classList.remove('hidden');
+          if (btn.dataset.meaning === target.meaning) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/50', 'text-emerald-800', 'dark:text-emerald-200');
+            msgEl.className = 'mt-3 text-xs sm:text-sm font-bold text-emerald-600 dark:text-emerald-400';
+            msgEl.textContent = `✓ Chính xác! "${target.hanzi}" (${target.pinyin}) nghĩa là "${target.meaning}".`;
+            state.xp += 10;
+            saveState();
+            updateHeaderStats();
+          } else {
+            btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/40');
+            msgEl.className = 'mt-3 text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400';
+            msgEl.textContent = `Chưa đúng! Từ vừa đọc là "${target.hanzi}" (${target.pinyin}) — ${target.meaning}.`;
+          }
+        });
+      });
+    }
+
+    // --- 2. NÓI ---
+    function getSpeakPhrases(lesson) {
+      const fromSpoken = (lesson.spokenPhrases || []).map(p => ({
+        hanzi: p.hanzi,
+        pinyin: p.pinyin,
+        meaning: p.meaning,
+        tag: 'Mẫu câu giao tiếp thực tế',
+        tip: p.tip || 'Đọc to, rõ âm và chú ý ngữ điệu.'
+      }));
+      const fromVocab = lesson.vocab.map(v => ({
+        hanzi: v.hanzi,
+        pinyin: v.pinyin,
+        meaning: v.meaning,
+        tag: 'Từ vựng trọng tâm',
+        tip: `Ví dụ thực tế: ${v.exampleHan} (${v.exampleVi})`
+      }));
+      const fromDialogue = lesson.dialogues.map(d => ({
+        hanzi: d.hanzi,
+        pinyin: d.pinyin,
+        meaning: d.vi,
+        tag: 'Câu trong hội thoại',
+        tip: `Nhân vật: ${d.speaker}`
+      }));
+      return [...fromSpoken, ...fromVocab, ...fromDialogue];
+    }
+
+    function switchSpeakMode(mode) {
+      state.speakMode = mode;
+      saveState();
+      document.querySelectorAll('.speak-mode-btn').forEach(btn => {
+        const active = btn.dataset.speakMode === mode;
+        btn.className = active
+          ? 'speak-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition'
+          : 'speak-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+      document.getElementById('speakDrillView').classList.toggle('hidden', mode !== 'drill');
+      document.getElementById('speakRoleplayView').classList.toggle('hidden', mode !== 'roleplay');
+      if (mode === 'roleplay') {
+        renderRoleplayScenario(getCurrentLesson());
+      }
+    }
+
+    function renderSpeakingTab(lesson) {
+      switchSpeakMode(state.speakMode || 'drill');
+      const phrases = getSpeakPhrases(lesson);
+      if (state.speakIndex >= phrases.length) state.speakIndex = 0;
+      const item = phrases[state.speakIndex];
+
+      document.getElementById('speakCategoryTag').textContent = item.tag || 'Mẫu câu thực tế';
+      document.getElementById('speakPhraseCounter').textContent = `${state.speakIndex + 1} / ${phrases.length}`;
+      document.getElementById('speakHanzi').textContent = item.hanzi;
+      document.getElementById('speakPinyin').textContent = item.pinyin;
+      document.getElementById('speakMeaning').textContent = item.meaning;
+      document.getElementById('speakSituationTip').textContent = `💡 Tình huống: ${item.tip}`;
+      document.getElementById('speechResultBox').classList.add('hidden');
+      document.getElementById('manualSpeakCheckInput').value = '';
+      renderRoleplayScenario(lesson);
+    }
+
+    function renderRoleplayScenario(lesson) {
+      const list = lesson.roleplayScenarios || [];
+      if (!list.length) return;
+      if (state.roleplayIndex >= list.length) state.roleplayIndex = 0;
+      const sc = list[state.roleplayIndex];
+
+      document.getElementById('roleplayScenarioTitle').textContent = sc.title;
+      document.getElementById('roleplayScenarioDesc').textContent = sc.desc;
+      document.getElementById('roleplayCounter').textContent = `${state.roleplayIndex + 1} / ${list.length}`;
+      document.getElementById('roleplayPartnerHanzi').textContent = sc.partnerHanzi;
+      document.getElementById('roleplayPartnerPinyin').textContent = sc.partnerPinyin;
+      document.getElementById('roleplayPartnerVi').textContent = sc.partnerVi;
+      document.getElementById('roleplayGoalVi').textContent = sc.goalVi;
+
+      document.getElementById('roleplayExpectedHanzi').textContent = sc.answerHanzi;
+      document.getElementById('roleplayExpectedPinyin').textContent = sc.answerPinyin;
+      document.getElementById('roleplayExpectedVi').textContent = sc.answerVi;
+      document.getElementById('roleplayAnswerBox').classList.toggle('hidden', !state.showRoleplayAnswer);
+      document.getElementById('roleplayResultBox').classList.add('hidden');
+    }
+
+    function evaluateSpeechMatch(spokenText, expectedText) {
+      const cleanSpoken = spokenText.replace(/[\s，。！？、？：；“”‘’.,!?]/g, '').trim();
+      const cleanExpected = expectedText.replace(/[\s，。！？、？：；“”‘’.,!?]/g, '').trim();
+
+      if (!cleanSpoken) {
+        return { score: 0, feedback: 'Chưa nhận diện được âm thanh. Hãy thử nói rõ ràng hơn.' };
+      }
+
+      const expectedChars = [...cleanExpected];
+      let matched = 0;
+      expectedChars.forEach(ch => {
+        if (cleanSpoken.includes(ch)) matched++;
+      });
+
+      const score = expectedChars.length > 0 ? Math.round((matched / expectedChars.length) * 100) : 0;
+      let feedback = '';
+      if (score >= 85) {
+        feedback = 'Phát âm rất chuẩn và rõ ràng! Tiếp tục giữ nhịp nhé.';
+        state.xp += 15;
+        saveState();
+        updateHeaderStats();
+      } else if (score >= 50) {
+        feedback = 'Khá tốt! Hãy chú ý thanh điệu và đọc chậm rãi từng âm tiết.';
+      } else {
+        feedback = 'Hãy nghe lại mẫu vài lần rồi thử lại, chú ý âm đầu và thanh điệu.';
+      }
+
+      return { score, feedback };
+    }
+
+    function handleSpeechResultUI(spokenText) {
+      const lesson = getCurrentLesson();
+      const phrases = getSpeakPhrases(lesson);
+      const target = phrases[state.speakIndex];
+      const { score, feedback } = evaluateSpeechMatch(spokenText, target.hanzi);
+
+      const box = document.getElementById('speechResultBox');
+      const badge = document.getElementById('speechScoreBadge');
+      box.classList.remove('hidden');
+      document.getElementById('userSpokenText').textContent = spokenText || '(Không rõ)';
+      document.getElementById('speechFeedbackText').textContent = feedback;
+
+      badge.textContent = `Độ khớp: ${score}%`;
+      badge.className = score >= 80
+        ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+        : 'px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+    }
+
+    function startVoiceRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Trình duyệt không hỗ trợ nhận diện giọng nói trực tiếp. Bạn có thể dùng ô kiểm tra bên dưới.', 'warn');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'zh-CN';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+
+      const btn = document.getElementById('recordSpeakBtn');
+      const btnText = document.getElementById('recordBtnText');
+
+      btn.classList.add('mic-recording');
+      btnText.textContent = 'Đang nghe bạn nói...';
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        handleSpeechResultUI(transcript);
+      };
+
+      recognition.onerror = () => {
+        showToast('Không thể thu âm hoặc chưa cấp quyền micro.', 'warn');
+      };
+
+      recognition.onend = () => {
+        btn.classList.remove('mic-recording');
+        btnText.textContent = 'Bắt đầu nói';
+      };
+
+      try {
+        recognition.start();
+      } catch (err) {
+        btn.classList.remove('mic-recording');
+        btnText.textContent = 'Bắt đầu nói';
+      }
+    }
+
+    function runRoleplayVoiceCheck() {
+      const lesson = getCurrentLesson();
+      const sc = (lesson.roleplayScenarios || [])[state.roleplayIndex];
+      if (!sc) return;
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Trình duyệt không hỗ trợ micro trực tiếp. Bạn có thể bấm "Nghe đáp án" để luyện nhại theo.', 'warn');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'zh-CN';
+      recognition.interimResults = false;
+      const btn = document.getElementById('recordRoleplayBtn');
+      const originalText = btn.textContent;
+      btn.textContent = '🎧 Đang nghe phản xạ của bạn...';
+      btn.classList.add('mic-recording');
+
+      recognition.onresult = (event) => {
+        const spoken = event.results[0][0].transcript;
+        const { score, feedback } = evaluateSpeechMatch(spoken, sc.answerHanzi);
+        const box = document.getElementById('roleplayResultBox');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-slate-800 dark:text-white">Phản xạ của bạn: <span class="font-han text-rose-600 dark:text-rose-400">${spoken}</span></span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${score >= 70 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">Khớp ${score}%</span>
+          </div>
+          <p class="text-xs text-slate-600 dark:text-slate-300">${feedback}</p>
+        `;
+      };
+
+      recognition.onerror = () => showToast('Không thể thu âm hoặc chưa cấp quyền micro.', 'warn');
+      recognition.onend = () => {
+        btn.textContent = originalText;
+        btn.classList.remove('mic-recording');
+      };
+
+      try {
+        recognition.start();
+      } catch (err) {
+        btn.textContent = originalText;
+        btn.classList.remove('mic-recording');
+      }
+    }
+
+    // --- 3. ĐỌC ---
+    function renderReadingTab(lesson) {
+      const vocabGrid = document.getElementById('vocabGrid');
+      vocabGrid.innerHTML = lesson.vocab.map(v => `
+        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-hanSerif text-2xl font-bold text-slate-900 dark:text-white">${v.hanzi}</div>
+                <div class="pinyin-text text-xs sm:text-sm font-semibold text-rose-600 dark:text-rose-400">${v.pinyin}</div>
+              </div>
+              <button data-vocab-speak="${encodeURIComponent(v.hanzi)}" class="vocab-audio-btn p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-sm transition" title="Nghe từ vựng">
+                🔊
+              </button>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mt-1.5">${v.meaning}</div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70 text-xs space-y-0.5">
+            <div class="font-han font-semibold text-slate-800 dark:text-slate-200">${v.exampleHan}</div>
+            <div class="pinyin-text text-slate-500 dark:text-slate-400">${v.examplePinyin}</div>
+            <div class="text-slate-500 dark:text-slate-400">${v.exampleVi}</div>
+          </div>
+
+          <button data-practice-char="${[...v.hanzi][0]}" class="practice-char-btn self-start text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline">
+            ✍️ Luyện viết chữ "${[...v.hanzi][0]}" →
+          </button>
+        </div>
+      `).join('');
+
+      vocabGrid.querySelectorAll('.vocab-audio-btn').forEach(btn => {
+        btn.addEventListener('click', () => speakChinese(decodeURIComponent(btn.dataset.vocabSpeak)));
+      });
+
+      vocabGrid.querySelectorAll('.practice-char-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedWritingChar = btn.dataset.practiceChar;
+          saveState();
+          switchSkillTab('write');
+          renderWritingTab(getCurrentLesson());
+        });
+      });
+
+      const grammarList = document.getElementById('grammarList');
+      grammarList.innerHTML = lesson.grammar.map(g => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+          <div class="font-bold text-xs sm:text-sm text-rose-700 dark:text-rose-400">${g.title}</div>
+          <div class="font-mono text-xs bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">${g.formula}</div>
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${g.explanation}</p>
+          <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Ví dụ: ${g.example}</p>
+        </div>
+      `).join('');
+
+      renderReadingPassage(lesson);
+    }
+
+    function renderReadingPassage(lesson) {
+      const box = document.getElementById('readingPassageBox');
+      box.innerHTML = `
+        <h4 class="font-bold text-sm text-slate-800 dark:text-slate-200 mb-2">${lesson.reading.title}</h4>
+        ${lesson.reading.paragraphs.map(p => `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-1">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-han text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">${p.hanzi}</p>
+              <button data-read-speak="${encodeURIComponent(p.hanzi)}" class="read-speak-btn shrink-0 p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs hover:border-rose-400 transition" title="Nghe đoạn này">🔊</button>
+            </div>
+            <p class="pinyin-text text-xs text-amber-700 dark:text-amber-300">${p.pinyin}</p>
+            ${state.showTranslation ? `<p class="text-xs text-slate-600 dark:text-slate-400 pt-1 border-t border-slate-200/60 dark:border-slate-700/60">${p.vi}</p>` : ''}
+          </div>
+        `).join('')}
+      `;
+
+      box.querySelectorAll('.read-speak-btn').forEach(btn => {
+        btn.addEventListener('click', () => speakChinese(decodeURIComponent(btn.dataset.readSpeak)));
+      });
+    }
+
+    // --- 4. VIẾT ---
+    let canvas, ctx;
+    let isDrawing = false;
+    let strokes = [];
+    let currentStroke = [];
+
+    function initCanvas() {
+      canvas = document.getElementById('hanziCanvas');
+      if (!canvas) return;
+      ctx = canvas.getContext('2d');
+      resizeCanvas();
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches && e.touches.length ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches && e.touches.length ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / (rect.width || 1)),
+          y: (clientY - rect.top) * (canvas.height / (rect.height || 1))
+        };
+      };
+
+      const startStroke = (e) => {
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        currentStroke = [{ x: pos.x / canvas.width, y: pos.y / canvas.height, size: state.penSize }];
+      };
+
+      const moveStroke = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        currentStroke.push({ x: pos.x / canvas.width, y: pos.y / canvas.height, size: state.penSize });
+        redrawCanvas();
+      };
+
+      const endStroke = () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentStroke.length > 0) {
+          strokes.push(currentStroke);
+          currentStroke = [];
+        }
+        redrawCanvas();
+      };
+
+      canvas.addEventListener('mousedown', startStroke);
+      canvas.addEventListener('mousemove', moveStroke);
+      window.addEventListener('mouseup', endStroke);
+
+      canvas.addEventListener('touchstart', startStroke, { passive: false });
+      canvas.addEventListener('touchmove', moveStroke, { passive: false });
+      window.addEventListener('touchend', endStroke);
+
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    function resizeCanvas() {
+      if (!canvas || !ctx) return;
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const size = parent.clientWidth || 320;
+      canvas.width = size;
+      canvas.height = size;
+      redrawCanvas();
+    }
+
+    function redrawCanvas() {
+      if (!canvas || !ctx) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const strokeColor = state.darkMode ? '#f8fafc' : '#0f172a';
+      ctx.strokeStyle = strokeColor;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      const allStrokes = currentStroke.length ? [...strokes, currentStroke] : strokes;
+      allStrokes.forEach(stroke => {
+        if (stroke.length === 0) return;
+        const lineW = (stroke[0].size || state.penSize) * (canvas.width / 320);
+        ctx.lineWidth = Math.max(3, lineW);
+        ctx.beginPath();
+        stroke.forEach((pt, idx) => {
+          const px = pt.x * canvas.width;
+          const py = pt.y * canvas.height;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        if (stroke.length === 1) {
+          const px = stroke[0].x * canvas.width;
+          const py = stroke[0].y * canvas.height;
+          ctx.arc(px, py, ctx.lineWidth / 2, 0, Math.PI * 2);
+          ctx.fillStyle = strokeColor;
+          ctx.fill();
+        } else {
+          ctx.stroke();
+        }
+      });
+    }
+
+    function clearCanvasStrokes() {
+      strokes = [];
+      currentStroke = [];
+      redrawCanvas();
+    }
+
+    function renderWritingTab(lesson) {
+      const allChars = [...new Set(
+        lesson.vocab.flatMap(v => [...v.hanzi]).filter(ch => /[\u4e00-\u9fff]/.test(ch))
+      )].slice(0, 12);
+
+      if (!allChars.includes(state.selectedWritingChar) && allChars.length > 0) {
+        state.selectedWritingChar = allChars[0];
+      }
+
+      const charListEl = document.getElementById('charSelectorList');
+      charListEl.innerHTML = allChars.map(ch => {
+        const active = ch === state.selectedWritingChar;
+        return `
+          <button data-char="${ch}" class="char-select-btn w-10 h-10 rounded-xl font-hanSerif text-lg font-bold flex items-center justify-center border transition ${
+            active
+              ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+              : 'bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-rose-400'
+          }">${ch}</button>
+        `;
+      }).join('');
+
+      charListEl.querySelectorAll('.char-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedWritingChar = btn.dataset.char;
+          saveState();
+          clearCanvasStrokes();
+          renderWritingTab(getCurrentLesson());
+        });
+      });
+
+      const targetChar = state.selectedWritingChar || '你';
+      const matchingVocab = lesson.vocab.find(v => v.hanzi.includes(targetChar));
+
+      document.getElementById('writingTargetChar').textContent = targetChar;
+      document.getElementById('watermarkChar').textContent = targetChar;
+      document.getElementById('watermarkChar').style.opacity = state.showWatermark ? '1' : '0';
+      document.getElementById('writingTargetPinyin').textContent = matchingVocab ? `(${matchingVocab.pinyin})` : '';
+      document.getElementById('writingTargetMeaning').textContent = matchingVocab ? `— ${matchingVocab.meaning}` : '';
+
+      document.getElementById('toggleGuideCharBtn').textContent = `Nét mờ: ${state.showWatermark ? 'Bật' : 'Tắt'}`;
+
+      resizeCanvas();
+      renderWritingPrompt(lesson);
+    }
+
+    function renderWritingPrompt(lesson) {
+      const prompts = lesson.writingPrompts;
+      if (state.writingPromptIndex >= prompts.length) state.writingPromptIndex = 0;
+      const p = prompts[state.writingPromptIndex];
+
+      document.getElementById('promptVietnameseText').textContent = p.vi;
+      document.getElementById('promptHintText').textContent = `Gợi ý: ${p.hint}`;
+      document.getElementById('userSentenceInput').value = '';
+      document.getElementById('sentenceFeedbackBox').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * ĐĂNG KÝ SỰ KIỆN TƯƠNG TÁC
+     * =========================================================================
+     */
+    function bindEvents() {
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        saveState();
+        applyTheme();
+      });
+
+      const rateSelect = document.getElementById('speechRateSelect');
+      rateSelect.value = String(state.speechRate);
+      rateSelect.addEventListener('change', (e) => {
+        state.speechRate = parseFloat(e.target.value) || 1.0;
+        saveState();
+      });
+
+      document.getElementById('togglePinyinGlobalBtn').addEventListener('click', () => {
+        state.showPinyin = !state.showPinyin;
+        saveState();
+        applyPinyinVisibility();
+      });
+
+      document.getElementById('markCompleteBtn').addEventListener('click', () => {
+        const lesson = getCurrentLesson();
+        if (!state.completedLessons.includes(lesson.id)) {
+          state.completedLessons.push(lesson.id);
+          state.xp += 50;
+          saveState();
+          updateHeaderStats();
+          renderLessonSidebar();
+          showToast(`Chúc mừng! Bạn đã hoàn thành ${lesson.title} (+50 XP)`, 'success');
+        } else {
+          showToast('Bạn đã hoàn thành bài học này rồi!', 'info');
+        }
+      });
+
+      document.querySelectorAll('.skill-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchSkillTab(btn.dataset.skill));
+      });
+
+      document.querySelectorAll('.level-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.levelFilter = btn.dataset.level;
+          saveState();
+          document.querySelectorAll('.level-filter-btn').forEach(b => {
+            const active = b.dataset.level === state.levelFilter;
+            b.className = active
+              ? 'level-filter-btn active px-2 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white transition'
+              : 'level-filter-btn px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+          });
+          renderLessonSidebar();
+        });
+      });
+
+      document.getElementById('lessonSearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderLessonSidebar();
+      });
+
+      const sidebar = document.getElementById('curriculumSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const openSidebar = () => {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      };
+      const closeMobileSidebar = () => {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      };
+      window.closeMobileSidebar = closeMobileSidebar;
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', openSidebar);
+      document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+      backdrop.addEventListener('click', closeMobileSidebar);
+
+      // Nghe
+      document.getElementById('toggleBlindListenBtn').addEventListener('click', () => {
+        state.blindListening = !state.blindListening;
+        saveState();
+        renderListeningTab(getCurrentLesson());
+        applyPinyinVisibility();
+      });
+      document.getElementById('playAllDialogueBtn').addEventListener('click', () => {
+        playDialogueSequence(getCurrentLesson().dialogues);
+      });
+      document.getElementById('stopAudioBtn').addEventListener('click', () => {
+        stopSpeaking();
+        highlightDialogueRow(-1, false);
+      });
+      document.getElementById('newListeningQuizBtn').addEventListener('click', () => {
+        currentQuizIndex++;
+        renderListeningQuiz(getCurrentLesson());
+      });
+
+      // Nói
+      document.querySelectorAll('.speak-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchSpeakMode(btn.dataset.speakMode));
+      });
+      document.getElementById('listenSampleSpeakBtn').addEventListener('click', () => {
+        const phrases = getSpeakPhrases(getCurrentLesson());
+        speakChinese(phrases[state.speakIndex].hanzi);
+      });
+      document.getElementById('recordSpeakBtn').addEventListener('click', startVoiceRecognition);
+      document.getElementById('prevSpeakPhraseBtn').addEventListener('click', () => {
+        const phrases = getSpeakPhrases(getCurrentLesson());
+        state.speakIndex = (state.speakIndex - 1 + phrases.length) % phrases.length;
+        saveState();
+        renderSpeakingTab(getCurrentLesson());
+      });
+      document.getElementById('nextSpeakPhraseBtn').addEventListener('click', () => {
+        const phrases = getSpeakPhrases(getCurrentLesson());
+        state.speakIndex = (state.speakIndex + 1) % phrases.length;
+        saveState();
+        renderSpeakingTab(getCurrentLesson());
+      });
+      document.getElementById('manualSpeakCheckBtn').addEventListener('click', () => {
+        const val = document.getElementById('manualSpeakCheckInput').value.trim();
+        if (!val) {
+          showToast('Vui lòng nhập chữ Hán để đối chiếu.', 'warn');
+          return;
+        }
+        handleSpeechResultUI(val);
+      });
+      document.getElementById('prevRoleplayBtn').addEventListener('click', () => {
+        const list = getCurrentLesson().roleplayScenarios || [];
+        if (!list.length) return;
+        state.roleplayIndex = (state.roleplayIndex - 1 + list.length) % list.length;
+        saveState();
+        renderRoleplayScenario(getCurrentLesson());
+      });
+      document.getElementById('nextRoleplayBtn').addEventListener('click', () => {
+        const list = getCurrentLesson().roleplayScenarios || [];
+        if (!list.length) return;
+        state.roleplayIndex = (state.roleplayIndex + 1) % list.length;
+        saveState();
+        renderRoleplayScenario(getCurrentLesson());
+      });
+      document.getElementById('playRoleplayPromptBtn').addEventListener('click', () => {
+        const sc = (getCurrentLesson().roleplayScenarios || [])[state.roleplayIndex];
+        if (sc) speakChinese(sc.partnerHanzi);
+      });
+      document.getElementById('listenRoleplayExpectedBtn').addEventListener('click', () => {
+        const sc = (getCurrentLesson().roleplayScenarios || [])[state.roleplayIndex];
+        if (sc) speakChinese(sc.answerHanzi);
+      });
+      document.getElementById('toggleRoleplayHintBtn').addEventListener('click', () => {
+        state.showRoleplayAnswer = !state.showRoleplayAnswer;
+        saveState();
+        document.getElementById('roleplayAnswerBox').classList.toggle('hidden', !state.showRoleplayAnswer);
+      });
+      document.getElementById('recordRoleplayBtn').addEventListener('click', runRoleplayVoiceCheck);
+
+      // Đọc
+      document.getElementById('toggleTranslationBtn').addEventListener('click', () => {
+        state.showTranslation = !state.showTranslation;
+        saveState();
+        renderReadingPassage(getCurrentLesson());
+        applyPinyinVisibility();
+      });
+
+      // Viết
+      document.getElementById('clearCanvasBtn').addEventListener('click', clearCanvasStrokes);
+      document.getElementById('toggleGuideCharBtn').addEventListener('click', () => {
+        state.showWatermark = !state.showWatermark;
+        saveState();
+        renderWritingTab(getCurrentLesson());
+      });
+      document.getElementById('speakWritingCharBtn').addEventListener('click', () => {
+        speakChinese(state.selectedWritingChar || '你');
+      });
+
+      const slider = document.getElementById('penSizeSlider');
+      slider.value = state.penSize;
+      document.getElementById('penSizeValue').textContent = `${state.penSize}px`;
+      slider.addEventListener('input', (e) => {
+        state.penSize = parseInt(e.target.value, 10) || 11;
+        document.getElementById('penSizeValue').textContent = `${state.penSize}px`;
+        saveState();
+      });
+
+      document.getElementById('nextWritingPromptBtn').addEventListener('click', () => {
+        const prompts = getCurrentLesson().writingPrompts;
+        state.writingPromptIndex = (state.writingPromptIndex + 1) % prompts.length;
+        saveState();
+        renderWritingPrompt(getCurrentLesson());
+      });
+
+      document.getElementById('checkSentenceBtn').addEventListener('click', () => {
+        const inputVal = document.getElementById('userSentenceInput').value.trim();
+        const prompt = getCurrentLesson().writingPrompts[state.writingPromptIndex];
+        const fb = document.getElementById('sentenceFeedbackBox');
+        fb.classList.remove('hidden');
+
+        if (!inputVal) {
+          fb.className = 'mt-4 rounded-xl p-3.5 text-xs sm:text-sm border bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200';
+          fb.textContent = 'Bạn hãy viết câu tiếng Trung hoặc Pinyin trước khi bấm kiểm tra.';
+          return;
+        }
+
+        const normInput = inputVal.toLowerCase().replace(/[\s，。！？、？：；.,!?]/g, '');
+        const normHan = prompt.answerHan.replace(/[\s，。！？、？：；.,!?]/g, '');
+        const normPinyin = prompt.answerPinyin.toLowerCase().replace(/[\s，。！？、？：；.,!?]/g, '');
+
+        if (normInput.includes(normHan) || normInput === normPinyin || normInput.length >= Math.max(2, Math.floor(normHan.length * 0.6))) {
+          fb.className = 'mt-4 rounded-xl p-3.5 text-xs sm:text-sm border bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200';
+          fb.innerHTML = `<div class="font-bold">✓ Câu viết tốt! (+15 XP)</div><div class="font-han mt-1">Mẫu chuẩn: ${prompt.answerHan} (${prompt.answerPinyin})</div>`;
+          state.xp += 15;
+          saveState();
+          updateHeaderStats();
+          speakChinese(prompt.answerHan);
+        } else {
+          fb.className = 'mt-4 rounded-xl p-3.5 text-xs sm:text-sm border bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200';
+          fb.innerHTML = `<div class="font-bold">Cần điều chỉnh thêm</div><div class="font-han mt-1">Gợi ý đáp án: ${prompt.answerHan} (${prompt.answerPinyin})</div>`;
+        }
+      });
+
+      document.getElementById('revealAnswerBtn').addEventListener('click', () => {
+        const prompt = getCurrentLesson().writingPrompts[state.writingPromptIndex];
+        const fb = document.getElementById('sentenceFeedbackBox');
+        fb.classList.remove('hidden');
+        fb.className = 'mt-4 rounded-xl p-3.5 text-xs sm:text-sm border bg-slate-100 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200';
+        fb.innerHTML = `<div class="font-bold">Đáp án tham khảo:</div><div class="font-han text-base font-bold mt-1">${prompt.answerHan}</div><div class="text-xs text-slate-500 dark:text-slate-400">${prompt.answerPinyin}</div>`;
+        speakChinese(prompt.answerHan);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * KHỞI TẠO ỨNG DỤNG
+     * =========================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+        }
+        initCanvas();
+        bindEvents();
+        applyTheme();
+        renderLessonSidebar();
+        renderCurrentLesson();
+        switchSkillTab(state.currentSkill || 'listen');
+      } catch (err) {
+        showToast('Có lỗi khi khởi tạo giao diện, vui lòng tải lại trang.', 'warn');
+      }
+    });
+  </script>
+</body>
+</html>
