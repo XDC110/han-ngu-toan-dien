@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Hán Ngữ Toàn Diện — Nghe · Nói · Đọc · Viết (HSK 1–6)</title>
-  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@600;700;900&display=swap" rel="stylesheet">
@@ -27,7 +26,29 @@
       }
     };
   </script>
+  <!-- Load Tailwind asynchronously so a slow CDN cannot block iPhone Safari app startup. -->
+  <script async src="https://cdn.tailwindcss.com"></script>
   <style>
+
+    /* iPhone Safari interaction and layout fallbacks */
+    [hidden] { display: none !important; }
+    button, a, input, select, textarea, [role="button"] { -webkit-tap-highlight-color: transparent; }
+    button, [role="button"] { touch-action: manipulation; }
+    #skillTabs { position: relative; z-index: 2; }
+    .skill-tab { min-height: 48px; cursor: pointer; pointer-events: auto; -webkit-appearance: none; appearance: none; }
+    .skill-panel[hidden], .skill-panel.hidden { display: none !important; }
+    #sidebarBackdrop { touch-action: manipulation; }
+    #curriculumSidebar { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    @media (max-width: 1023px) {
+      #curriculumSidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: min(20rem, 85vw); transform: translate3d(-105%,0,0); background: #fff; }
+      .dark #curriculumSidebar { background: #0f172a; }
+      #curriculumSidebar.is-open { transform: translate3d(0,0,0) !important; }
+      #sidebarBackdrop.is-visible { display: block !important; position: fixed; inset: 0; z-index: 55; background: rgba(15,23,42,.55); }
+    }
+    @media (min-width: 1024px) {
+      #curriculumSidebar { transform: none !important; position: static !important; }
+      #sidebarBackdrop { display: none !important; }
+    }
     /* Fallback cho các trạng thái tương tác cốt lõi khi Tailwind CDN không tải được */
     .hidden { display: none !important; }
     .-translate-x-full { transform: translateX(-100%) !important; }
@@ -87,7 +108,6 @@
       transform: rotateY(180deg);
     }
   </style>
-<style>[hidden]{display:none!important}.skill-tab{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}</style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
 
@@ -240,23 +260,23 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800" id="skillTabs">
-          <button data-skill="listen" type="button" onclick="window.switchSkillTab('listen')" class="skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition">
+          <button data-skill="listen" type="button" onclick="switchSkillTab(\'listen\')" class="skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition">
             <span>🎧</span>
             <span>1. Nghe</span>
           </button>
-          <button data-skill="speak" type="button" onclick="window.switchSkillTab('speak')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="speak" type="button" onclick="switchSkillTab(\'speak\')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>🎤</span>
             <span>2. Nói</span>
           </button>
-          <button data-skill="read" type="button" onclick="window.switchSkillTab('read')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="read" type="button" onclick="switchSkillTab(\'read\')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>📖</span>
             <span>3. Đọc</span>
           </button>
-          <button data-skill="write" type="button" onclick="window.switchSkillTab('write')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="write" type="button" onclick="switchSkillTab(\'write\')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>✍️</span>
             <span>4. Viết</span>
           </button>
-          <button data-skill="flashcard" type="button" onclick="window.switchSkillTab('flashcard')" class="skill-tab col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="flashcard" type="button" onclick="switchSkillTab(\'flashcard\')" class="skill-tab col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>🃏</span>
             <span>Flashcard</span>
           </button>
@@ -1582,38 +1602,41 @@
     }
 
     function switchSkillTab(skillName) {
-      if (!['listen', 'speak', 'read', 'write', 'flashcard'].includes(skillName)) return;
-      try { stopSpeaking(); } catch (err) { console.warn('Không thể dừng âm thanh:', err); }
-      try {
-        state.currentSkill = skillName;
-        saveState();
-      } catch (err) {
-        console.warn('Không thể lưu tab hiện tại:', err);
-      }
+      const allowed = ['listen', 'speak', 'read', 'write', 'flashcard'];
+      if (!allowed.includes(skillName)) return false;
+      try { if (typeof stopSpeaking === 'function') stopSpeaking(); } catch (err) { console.warn('Không thể dừng âm thanh:', err); }
+      state.currentSkill = skillName;
+      try { saveState(); } catch (err) { console.warn('Không thể lưu tab hiện tại:', err); }
 
-      // Chuyển nội dung trước, không phụ thuộc việc lưu tiến độ hay hiệu ứng giao diện.
+      document.querySelectorAll('.skill-tab').forEach(btn => {
+        const active = btn.dataset.skill === skillName;
+        const extraSpan = btn.dataset.skill === 'flashcard' ? 'col-span-2 sm:col-span-1 ' : '';
+        btn.className = active
+          ? `${extraSpan}skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition`
+          : `${extraSpan}skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition`;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+
       document.querySelectorAll('.skill-panel').forEach(panel => {
         const active = panel.id === `panel-${skillName}`;
         panel.hidden = !active;
         panel.classList.toggle('hidden', !active);
+        panel.style.display = active ? '' : 'none';
         panel.setAttribute('aria-hidden', active ? 'false' : 'true');
-      });
-      document.querySelectorAll('.skill-tab').forEach(btn => {
-        const active = btn.dataset.skill === skillName;
-        btn.classList.toggle('active', active);
-        btn.setAttribute('aria-selected', active ? 'true' : 'false');
-        btn.classList.toggle('bg-rose-600', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('bg-slate-100', !active);
-        btn.classList.toggle('text-slate-700', !active);
       });
 
       if (skillName === 'write') {
-        try { resizeCanvas(); } catch (err) { console.warn('Không thể đổi kích thước bảng viết:', err); }
+        try { if (typeof resizeCanvas === 'function') requestAnimationFrame(() => resizeCanvas()); } catch (err) { console.warn(err); }
       } else if (skillName === 'flashcard') {
-        try { renderFlashcardTab(getCurrentLesson()); applyLanguageVisibility(); }
-        catch (err) { console.error('Không thể hiển thị Flashcard:', err); }
+        try { renderFlashcardTab(getCurrentLesson()); applyLanguageVisibility(); } catch (err) { console.error('Không thể hiển thị Flashcard:', err); }
       }
+      const activePanel = document.getElementById(`panel-${skillName}`);
+      if (activePanel && window.matchMedia && window.matchMedia('(max-width: 767px)').matches) {
+        // Giữ vị trí cuộn, chỉ đưa phần nội dung đang chọn vào tầm nhìn khi cần.
+        activePanel.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+      }
+      return true;
     }
     window.switchSkillTab = switchSkillTab;
 
@@ -2155,13 +2178,22 @@
         redrawCanvas();
       };
 
-      canvas.addEventListener('mousedown', startStroke);
-      canvas.addEventListener('mousemove', moveStroke);
-      window.addEventListener('mouseup', endStroke);
-
-      canvas.addEventListener('touchstart', startStroke, { passive: false });
-      canvas.addEventListener('touchmove', moveStroke, { passive: false });
-      window.addEventListener('touchend', endStroke);
+      // Pointer Events unify touch, Apple Pencil, mouse and trackpad on modern Safari.
+      if (window.PointerEvent) {
+        canvas.style.touchAction = 'none';
+        canvas.addEventListener('pointerdown', startStroke);
+        canvas.addEventListener('pointermove', moveStroke);
+        window.addEventListener('pointerup', endStroke);
+        window.addEventListener('pointercancel', endStroke);
+      } else {
+        canvas.addEventListener('mousedown', startStroke);
+        canvas.addEventListener('mousemove', moveStroke);
+        window.addEventListener('mouseup', endStroke);
+        canvas.addEventListener('touchstart', startStroke, { passive: false });
+        canvas.addEventListener('touchmove', moveStroke, { passive: false });
+        window.addEventListener('touchend', endStroke, { passive: true });
+        window.addEventListener('touchcancel', endStroke, { passive: true });
+      }
 
       window.addEventListener('resize', resizeCanvas);
     }
@@ -2324,27 +2356,59 @@
      */
     // Điều hướng lõi được đăng ký riêng, sớm và theo event delegation để các tab/menu
     // vẫn hoạt động kể cả khi một thành phần phụ khác gặp lỗi khởi tạo.
+    function setMobileSidebar(open) {
+      const sidebar = document.getElementById('curriculumSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      if (!sidebar || !backdrop) return;
+      const mobile = !window.matchMedia || window.matchMedia('(max-width: 1023px)').matches;
+      if (!mobile) { sidebar.classList.remove('is-open'); backdrop.classList.add('hidden'); backdrop.classList.remove('is-visible'); return; }
+      sidebar.classList.toggle('is-open', !!open);
+      sidebar.classList.toggle('-translate-x-full', !open);
+      sidebar.classList.toggle('translate-x-0', !!open);
+      sidebar.setAttribute('aria-hidden', open ? 'false' : 'true');
+      backdrop.classList.toggle('hidden', !open);
+      backdrop.classList.toggle('is-visible', !!open);
+      backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+      document.body.classList.toggle('menu-open', !!open);
+      const menuButton = document.getElementById('mobileMenuBtn');
+      if (menuButton) menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.body.style.overflow = open ? 'hidden' : '';
+    }
+
     function bindCoreNavigation() {
       if (window.__hanCoreNavigationBound) return;
       window.__hanCoreNavigationBound = true;
+      // Capture-phase delegation is reliable for taps on nested icon/text elements in iOS Safari.
       document.addEventListener('click', (event) => {
-        const target = event.target && event.target.nodeType === 1 ? event.target : event.target && event.target.parentElement;
-        if (!target) return;
-        if (target.closest && target.closest('#mobileMenuBtn')) {
-          const sidebar = document.getElementById('curriculumSidebar');
-          const backdrop = document.getElementById('sidebarBackdrop');
-          if (sidebar) { sidebar.classList.remove('-translate-x-full'); sidebar.classList.add('translate-x-0'); sidebar.style.transform = 'translateX(0)'; }
-          if (backdrop) { backdrop.hidden = false; backdrop.classList.remove('hidden'); }
+        const raw = event.target;
+        const target = raw && raw.nodeType === 1 ? raw : raw && raw.parentElement;
+        if (!target || !target.closest) return;
+        const tab = target.closest('.skill-tab[data-skill]');
+        if (tab) {
+          event.preventDefault();
+          event.stopPropagation();
+          switchSkillTab(tab.dataset.skill);
           return;
         }
-        if (target.closest && (target.closest('#closeSidebarBtn') || target.closest('#sidebarBackdrop'))) {
-          const sidebar = document.getElementById('curriculumSidebar');
-          const backdrop = document.getElementById('sidebarBackdrop');
-          if (sidebar) { sidebar.classList.add('-translate-x-full'); sidebar.classList.remove('translate-x-0'); sidebar.style.transform = ''; }
-          if (backdrop) { backdrop.hidden = true; backdrop.classList.add('hidden'); }
+        if (target.closest('#mobileMenuBtn')) {
+          event.preventDefault();
+          setMobileSidebar(true);
+          return;
+        }
+        if (target.closest('#closeSidebarBtn') || target.closest('#sidebarBackdrop')) {
+          event.preventDefault();
+          setMobileSidebar(false);
         }
       }, true);
+      window.addEventListener('resize', () => {
+        if (window.matchMedia && window.matchMedia('(min-width: 1024px)').matches) setMobileSidebar(false);
+      }, { passive: true });
+      document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') setMobileSidebar(false);
+      });
     }
+    // Register immediately; do not depend on the rest of app initialization succeeding.
+    bindCoreNavigation();
 
     function bindEvents() {
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
@@ -2699,23 +2763,21 @@
      * KHỞI TẠO ỨNG DỤNG
      * =========================================================================
      */
-    window.addEventListener('DOMContentLoaded', () => {
+    function initializeHanApp() {
       bindCoreNavigation();
-      try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.getVoices();
-        }
-        initCanvas();
-        bindEvents();
-        applyTheme();
-        renderLessonSidebar();
-        renderCurrentLesson();
-        switchSkillTab(state.currentSkill || 'listen');
-      } catch (err) {
-        console.error('Lỗi khởi tạo Hán Ngữ Toàn Diện:', err);
-        showToast('Một phần ứng dụng chưa khởi tạo được. Các tab chính vẫn có thể chuyển; hãy tải lại trang nếu nội dung chưa hiện.', 'warn');
-      }
-    });
+      try { if ('speechSynthesis' in window) window.speechSynthesis.getVoices(); } catch (err) { console.warn('Speech synthesis unavailable:', err); }
+      try { initCanvas(); } catch (err) { console.warn('Canvas không khả dụng:', err); }
+      try { bindEvents(); } catch (err) { console.error('Một số sự kiện phụ chưa khởi tạo:', err); }
+      try { applyTheme(); } catch (err) { console.warn('Không thể áp dụng giao diện:', err); }
+      try { renderLessonSidebar(); } catch (err) { console.error('Không thể hiển thị menu bài học:', err); }
+      try { renderCurrentLesson(); } catch (err) { console.error('Không thể hiển thị bài học:', err); }
+      try { switchSkillTab(state.currentSkill || 'listen'); } catch (err) { console.error('Không thể chọn tab mặc định:', err); }
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initializeHanApp, { once: true });
+    } else {
+      initializeHanApp();
+    }
   </script>
 </body>
 </html>
