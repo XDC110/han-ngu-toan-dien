@@ -87,6 +87,7 @@
       transform: rotateY(180deg);
     }
   </style>
+<style>[hidden]{display:none!important}.skill-tab{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}</style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
 
@@ -239,23 +240,23 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800" id="skillTabs">
-          <button data-skill="listen" type="button" class="skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition">
+          <button data-skill="listen" type="button" onclick="window.switchSkillTab('listen')" class="skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition">
             <span>🎧</span>
             <span>1. Nghe</span>
           </button>
-          <button data-skill="speak" type="button" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="speak" type="button" onclick="window.switchSkillTab('speak')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>🎤</span>
             <span>2. Nói</span>
           </button>
-          <button data-skill="read" type="button" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="read" type="button" onclick="window.switchSkillTab('read')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>📖</span>
             <span>3. Đọc</span>
           </button>
-          <button data-skill="write" type="button" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="write" type="button" onclick="window.switchSkillTab('write')" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>✍️</span>
             <span>4. Viết</span>
           </button>
-          <button data-skill="flashcard" type="button" class="skill-tab col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="flashcard" type="button" onclick="window.switchSkillTab('flashcard')" class="skill-tab col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>🃏</span>
             <span>Flashcard</span>
           </button>
@@ -1583,28 +1584,35 @@
     function switchSkillTab(skillName) {
       if (!['listen', 'speak', 'read', 'write', 'flashcard'].includes(skillName)) return;
       try { stopSpeaking(); } catch (err) { console.warn('Không thể dừng âm thanh:', err); }
-      state.currentSkill = skillName;
-      saveState();
+      try {
+        state.currentSkill = skillName;
+        saveState();
+      } catch (err) {
+        console.warn('Không thể lưu tab hiện tại:', err);
+      }
 
-      document.querySelectorAll('.skill-tab').forEach(btn => {
-        const isSelected = btn.dataset.skill === skillName;
-        const extraSpan = btn.dataset.skill === 'flashcard' ? 'col-span-2 sm:col-span-1 ' : '';
-        btn.className = isSelected
-          ? `${extraSpan}skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition`
-          : `${extraSpan}skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition`;
-      });
-
+      // Chuyển nội dung trước, không phụ thuộc việc lưu tiến độ hay hiệu ứng giao diện.
       document.querySelectorAll('.skill-panel').forEach(panel => {
-        const shouldHide = panel.id !== `panel-${skillName}`;
-        panel.hidden = shouldHide;
-        panel.classList.toggle('hidden', shouldHide);
+        const active = panel.id === `panel-${skillName}`;
+        panel.hidden = !active;
+        panel.classList.toggle('hidden', !active);
+        panel.setAttribute('aria-hidden', active ? 'false' : 'true');
+      });
+      document.querySelectorAll('.skill-tab').forEach(btn => {
+        const active = btn.dataset.skill === skillName;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        btn.classList.toggle('bg-rose-600', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-slate-100', !active);
+        btn.classList.toggle('text-slate-700', !active);
       });
 
       if (skillName === 'write') {
-        resizeCanvas();
+        try { resizeCanvas(); } catch (err) { console.warn('Không thể đổi kích thước bảng viết:', err); }
       } else if (skillName === 'flashcard') {
-        renderFlashcardTab(getCurrentLesson());
-        applyLanguageVisibility();
+        try { renderFlashcardTab(getCurrentLesson()); applyLanguageVisibility(); }
+        catch (err) { console.error('Không thể hiển thị Flashcard:', err); }
       }
     }
     window.switchSkillTab = switchSkillTab;
@@ -2322,12 +2330,6 @@
       document.addEventListener('click', (event) => {
         const target = event.target && event.target.nodeType === 1 ? event.target : event.target && event.target.parentElement;
         if (!target) return;
-        const tab = target.closest ? target.closest('.skill-tab') : null;
-        if (tab && tab.dataset.skill) {
-          event.preventDefault();
-          switchSkillTab(tab.dataset.skill);
-          return;
-        }
         if (target.closest && target.closest('#mobileMenuBtn')) {
           const sidebar = document.getElementById('curriculumSidebar');
           const backdrop = document.getElementById('sidebarBackdrop');
