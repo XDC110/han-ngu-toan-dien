@@ -13,7 +13,8 @@
      * Cấu hình Tailwind CSS hỗ trợ Dark Mode theo class 'dark'
      * và các font chữ tiếng Trung (Noto Sans SC / Noto Serif SC).
      */
-    tailwind.config = {
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
@@ -27,7 +28,15 @@
     };
   </script>
   <style>
-    /* Thanh cuộn tinh gọn & lưới ô Mễ Tự Cách luyện viết chữ Hán */
+    /* Fallback cho các trạng thái tương tác cốt lõi khi Tailwind CDN không tải được */
+    .hidden { display: none !important; }
+    .-translate-x-full { transform: translateX(-100%) !important; }
+    .translate-x-0 { transform: translateX(0) !important; }
+    #curriculumSidebar { transition: transform .2s ease; }
+    @media (min-width: 1024px) {
+      #curriculumSidebar { transform: translateX(0) !important; position: static !important; }
+      #sidebarBackdrop { display: none !important; }
+    }
     ::-webkit-scrollbar {
       width: 6px;
       height: 6px;
@@ -39,6 +48,7 @@
       background: rgba(148, 163, 184, 0.45);
       border-radius: 9999px;
     }
+    /* Lưới ô Mễ Tự Cách luyện viết chữ Hán */
     .han-grid-bg {
       background-image:
         linear-gradient(to right, rgba(225, 29, 72, 0.16) 1px, transparent 1px),
@@ -57,6 +67,24 @@
     }
     .mic-recording {
       animation: pulseRing 1.5s infinite;
+    }
+    /* Hiệu ứng lật thẻ Flashcard HSK */
+    .flashcard-perspective {
+      perspective: 1000px;
+    }
+    .flashcard-inner {
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flashcard-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flashcard-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
     }
   </style>
 </head>
@@ -82,7 +110,7 @@
             Hán Ngữ Toàn Diện
           </h1>
           <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-            Nghe · Nói · Đọc · Viết · Lộ trình HSK 1 → HSK 6
+            Nghe · Nói · Đọc · Viết · Flashcard HSK 1 → HSK 6
           </p>
         </div>
       </div>
@@ -121,18 +149,18 @@
     </div>
   </header>
 
-  <!-- Khung chính: Sidebar bài học bên trái + Khu vực 4 kỹ năng bên phải -->
+  <!-- Khung chính: Sidebar bài học bên trái + Khu vực học tập bên phải -->
   <div class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 flex flex-col lg:flex-row gap-6">
 
-    <!-- Backdrop cho Mobile -->
-    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+    <!-- Backdrop cho Mobile khi mở danh sách bài học -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden"></div>
 
     <!-- Sidebar Lộ trình HSK 1 -> HSK 6 -->
-    <aside id="curriculumSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[85vw] lg:w-80 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r lg:border-0 border-slate-200 dark:border-slate-800 p-4 lg:p-0 overflow-y-auto transition-transform -translate-x-full lg:translate-x-0 flex flex-col gap-4">
+    <aside id="curriculumSidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-80 max-w-[85vw] lg:w-80 shrink-0 bg-white dark:bg-slate-900 lg:bg-transparent lg:dark:bg-transparent border-r lg:border-0 border-slate-200 dark:border-slate-800 p-4 lg:p-0 overflow-y-auto transition-transform duration-200 -translate-x-full lg:translate-x-0 flex flex-col gap-4">
       <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-bold text-sm uppercase tracking-wider text-slate-500 dark:text-slate-400">Lộ trình HSK 1 – 6</h2>
-          <button id="closeSidebarBtn" type="button" class="lg:hidden p-1 text-slate-400 hover:text-slate-600">✕</button>
+          <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng menu bài học">✕</button>
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 mb-3" id="levelFilterGroup">
@@ -144,12 +172,12 @@
         <!-- Bộ lọc chi tiết từng cấp HSK 1 -> HSK 6 -->
         <div class="grid grid-cols-3 gap-1 mb-3" id="hskSpecificFilterGroup">
           <button data-hsk="ALL" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 transition">Mọi HSK</button>
-          <button data-hsk="HSK 1" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 1 (10 bài)</button>
-          <button data-hsk="HSK 2" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 2 (10 bài)</button>
-          <button data-hsk="HSK 3" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 3 (11 bài)</button>
-          <button data-hsk="HSK 4" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 4 (11 bài)</button>
-          <button data-hsk="HSK 5" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 5 (12 bài)</button>
-          <button data-hsk="HSK 6" type="button" class="hsk-spec-btn col-span-2 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 6 (12 bài)</button>
+          <button data-hsk="HSK 1" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 1</button>
+          <button data-hsk="HSK 2" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 2</button>
+          <button data-hsk="HSK 3" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 3</button>
+          <button data-hsk="HSK 4" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 4</button>
+          <button data-hsk="HSK 5" type="button" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 5</button>
+          <button data-hsk="HSK 6" type="button" class="hsk-spec-btn col-span-2 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 6</button>
           <button id="resetLessonFiltersBtn" type="button" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition">Đặt lại</button>
         </div>
 
@@ -162,7 +190,7 @@
         </div>
 
         <!-- Danh sách các bài học -->
-        <div id="lessonList" class="space-y-2 max-h-[60vh] lg:max-h-[calc(100vh-330px)] overflow-y-auto pr-1"></div>
+        <div id="lessonList" class="space-y-2 max-h-[55vh] lg:max-h-[calc(100vh-340px)] overflow-y-auto pr-1"></div>
       </div>
 
       <!-- Thẻ mẹo thanh điệu -->
@@ -180,7 +208,7 @@
     <!-- Nội dung chính -->
     <main class="flex-1 min-w-0 flex flex-col gap-5">
 
-      <!-- Header bài học & 4 tab kỹ năng -->
+      <!-- Header bài học & các tab kỹ năng + Flashcard -->
       <section class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -193,11 +221,11 @@
               Bài 1: Chào hỏi & làm quen
             </h2>
             <p id="currentLessonDesc" class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mt-1">
-              HSK 1 (10 bài/mục) · Chủ đề "Chào hỏi & làm quen" kết hợp ôn tập từ vựng các bài trước.
+              HSK 1 · Từ vựng cốt lõi không trùng lặp, luyện nghe Shadowing, phản xạ nói, đọc, viết & Flashcard.
             </p>
           </div>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
             <button id="togglePinyinGlobalBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
               Pinyin: <span id="pinyinStateLabel" class="text-rose-600 dark:text-rose-400">Bật</span>
             </button>
@@ -210,32 +238,36 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800" id="skillTabs">
-          <button data-skill="listen" type="button" class="skill-tab active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition">
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-5 pt-4 border-t border-slate-100 dark:border-slate-800" id="skillTabs">
+          <button data-skill="listen" type="button" class="skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition">
             <span>🎧</span>
-            <span>1. Nghe thực tế</span>
+            <span>1. Nghe</span>
           </button>
-          <button data-skill="speak" type="button" class="skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="speak" type="button" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>🎤</span>
-            <span>2. Nói phản xạ</span>
+            <span>2. Nói</span>
           </button>
-          <button data-skill="read" type="button" class="skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="read" type="button" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>📖</span>
-            <span>3. Đọc & Từ vựng</span>
+            <span>3. Đọc</span>
           </button>
-          <button data-skill="write" type="button" class="skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <button data-skill="write" type="button" class="skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
             <span>✍️</span>
-            <span>4. Viết & Đặt câu</span>
+            <span>4. Viết</span>
+          </button>
+          <button data-skill="flashcard" type="button" class="skill-tab col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <span>🃏</span>
+            <span>Flashcard</span>
           </button>
         </div>
       </section>
 
-      <!-- ================= 1. NGHE ================= -->
+      <!-- ================= 1. NGHE (SHADOWING & LISTENING) ================= -->
       <section id="panel-listen" class="skill-panel space-y-5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div>
-              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Hội thoại thực tế & Luyện nghe (Shadowing)</h3>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Hội thoại thực tế & Luyện nghe Shadowing</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Nghe từng câu, bật chế độ nghe mù để luyện nghe thuần âm hoặc nghe nối tiếp cả đoạn.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -255,7 +287,7 @@
           <div id="dialogueList" class="space-y-3"></div>
         </div>
 
-        <!-- Bài nghe tổng hợp từ vựng các bài đã học trước đó -->
+        <!-- Bài nghe ôn tập xoắn ốc từ các bài trước -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200/80 dark:border-rose-900/60 p-4 sm:p-6 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
@@ -273,7 +305,7 @@
           <div id="reviewDialogueList" class="space-y-2.5"></div>
         </div>
 
-        <!-- Bài tập nghe chép chính tả / Nghe hiểu trắc nghiệm -->
+        <!-- Trắc nghiệm nghe từ vựng -->
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
           <div class="flex items-center justify-between mb-3">
             <div>
@@ -289,21 +321,21 @@
         </div>
       </section>
 
-      <!-- ================= 2. NÓI ================= -->
+      <!-- ================= 2. NÓI (SHADOWING & ROLEPLAY) ================= -->
       <section id="panel-speak" class="skill-panel hidden space-y-5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div>
-              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Luyện phát âm & Phản xạ nói thực tế</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Chọn mẫu câu giao tiếp thực tế hoặc đóng vai đối đáp trực tiếp để rèn phản xạ nói.</p>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Luyện phát âm Shadowing & Phản xạ nói</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Nghe mẫu chuẩn, nhại theo ngay (Shadowing) hoặc đóng vai phản xạ đối đáp thực tế.</p>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
-              <button data-speak-mode="drill" type="button" class="speak-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition">Luyện câu & từ</button>
+              <button data-speak-mode="drill" type="button" class="speak-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition">Shadowing câu & từ</button>
               <button data-speak-mode="roleplay" type="button" class="speak-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Đóng vai phản xạ</button>
             </div>
           </div>
 
-          <!-- Chế độ 1: Luyện từng câu/từ -->
+          <!-- Chế độ 1: Shadowing -->
           <div id="speakDrillView">
             <div class="flex items-center justify-between mb-3">
               <span id="speakCategoryTag" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400">Mẫu câu giao tiếp thực tế</span>
@@ -317,8 +349,8 @@
             <div id="speakingCard" class="bg-gradient-to-br from-slate-50 to-rose-50/40 dark:from-slate-800/80 dark:to-rose-950/20 rounded-2xl p-5 sm:p-7 border border-slate-200 dark:border-slate-700 text-center">
               <div id="speakHanzi" class="font-hanSerif text-3xl sm:text-5xl font-bold text-slate-900 dark:text-white mb-2">你好</div>
               <div id="speakPinyin" class="pinyin-text text-base sm:text-xl font-semibold text-rose-600 dark:text-rose-400 mb-1">nǐ hǎo</div>
-              <div id="speakMeaning" class="text-sm text-slate-600 dark:text-slate-300 mb-3">Xin chào</div>
-              <div id="speakSituationTip" class="text-xs text-amber-800 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60 rounded-xl px-3.5 py-2 max-w-xl mx-auto mb-5"></div>
+              <div id="speakMeaning" class="vi-text text-sm text-slate-600 dark:text-slate-300 mb-3">Xin chào</div>
+              <div id="speakSituationTip" class="vi-text text-xs text-amber-800 dark:text-amber-300 bg-amber-50/90 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60 rounded-xl px-3.5 py-2 max-w-xl mx-auto mb-5"></div>
 
               <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4">
                 <button id="listenSampleSpeakBtn" type="button" class="px-5 py-3 rounded-2xl text-xs sm:text-sm font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-slate-800 dark:text-white shadow-sm flex items-center gap-2 transition">
@@ -355,7 +387,7 @@
             </div>
           </div>
 
-          <!-- Chế độ 2: Đóng vai phản xạ tình huống thực tế -->
+          <!-- Chế độ 2: Đóng vai phản xạ -->
           <div id="speakRoleplayView" class="hidden space-y-4">
             <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700">
               <div>
@@ -378,9 +410,9 @@
                   </div>
                   <div id="roleplayPartnerHanzi" class="font-han text-lg font-bold text-slate-900 dark:text-white"></div>
                   <div id="roleplayPartnerPinyin" class="pinyin-text text-xs font-semibold text-rose-600 dark:text-rose-400 mt-0.5"></div>
-                  <div id="roleplayPartnerVi" class="text-xs text-slate-600 dark:text-slate-400 mt-1"></div>
+                  <div id="roleplayPartnerVi" class="vi-text text-xs text-slate-600 dark:text-slate-400 mt-1"></div>
                 </div>
-                <div class="mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-700/70 text-xs text-slate-500 dark:text-slate-400">
+                <div class="vi-text mt-4 pt-3 border-t border-slate-200/70 dark:border-slate-700/70 text-xs text-slate-500 dark:text-slate-400">
                   Mục tiêu phản xạ: <span id="roleplayGoalVi" class="font-semibold text-slate-700 dark:text-slate-200"></span>
                 </div>
               </div>
@@ -394,7 +426,7 @@
                   <div id="roleplayAnswerBox" class="space-y-1">
                     <div id="roleplayExpectedHanzi" class="font-han text-lg font-bold text-slate-900 dark:text-white"></div>
                     <div id="roleplayExpectedPinyin" class="pinyin-text text-xs font-semibold text-emerald-700 dark:text-emerald-400"></div>
-                    <div id="roleplayExpectedVi" class="text-xs text-slate-600 dark:text-slate-400"></div>
+                    <div id="roleplayExpectedVi" class="vi-text text-xs text-slate-600 dark:text-slate-400"></div>
                   </div>
                 </div>
 
@@ -410,11 +442,11 @@
         </div>
       </section>
 
-      <!-- ================= 3. ĐỌC ================= -->
+      <!-- ================= 3. ĐỌC (VOCABULARY, GRAMMAR, READING, HANZI) ================= -->
       <section id="panel-read" class="skill-panel hidden space-y-5">
         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
-          <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white mb-1">Từ vựng trọng tâm & Ví dụ thực tế</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Bấm loa để nghe phát âm, hoặc bấm "Luyện viết chữ" để mở ngay bảng vẽ chữ Hán.</p>
+          <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white mb-1">Từ vựng cốt lõi của bài (Không trùng lặp)</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Mỗi từ vựng xuất hiện riêng biệt theo lộ trình HSK 1 → HSK 6. Bấm loa để nghe hoặc chọn chữ để luyện viết.</p>
           <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5"></div>
         </div>
 
@@ -447,7 +479,7 @@
         </div>
       </section>
 
-      <!-- ================= 4. VIẾT ================= -->
+      <!-- ================= 4. VIẾT (CANVAS & SENTENCE PRACTICE) ================= -->
       <section id="panel-write" class="skill-panel hidden space-y-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <!-- Bảng vẽ chữ Hán -->
@@ -470,9 +502,9 @@
             <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/70 px-3.5 py-2 rounded-xl mb-3 text-xs">
               <div>
                 Chữ đang luyện: <span id="writingTargetChar" class="font-hanSerif text-lg font-bold text-rose-600 dark:text-rose-400">你</span>
-                <span id="writingTargetPinyin" class="pinyin-text font-semibold text-slate-600 dark:text-slate-300 ml-1">(nǐ hǎo)</span>
+                <span id="writingTargetPinyin" class="pinyin-text font-semibold text-slate-600 dark:text-slate-300 ml-1">(nǐ)</span>
               </div>
-              <span id="writingTargetMeaning" class="font-medium text-slate-600 dark:text-slate-400 truncate max-w-[160px]">— Xin chào</span>
+              <span id="writingTargetMeaning" class="vi-text font-medium text-slate-600 dark:text-slate-400 truncate max-w-[160px]">— Xin chào</span>
             </div>
 
             <div class="relative w-full aspect-square max-w-[360px] mx-auto rounded-2xl border-2 border-rose-200 dark:border-rose-900/70 bg-white dark:bg-slate-950 han-grid-bg overflow-hidden select-none touch-none">
@@ -543,6 +575,79 @@
         </div>
       </section>
 
+      <!-- ================= 5. FLASHCARD HSK (ÔN TẬP CHỦ ĐỘNG) ================= -->
+      <section id="panel-flashcard" class="skill-panel hidden space-y-5">
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Flashcard HSK & Ôn tập ghi nhớ</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Lật thẻ để kiểm tra Pinyin, nghĩa tiếng Việt, cấu tạo chữ và đánh dấu mức độ nhớ.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button data-fc-source="lesson" type="button" class="fc-source-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition">Từ của bài</button>
+              <button data-fc-source="review" type="button" class="fc-source-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Ôn tập xoắn ốc</button>
+              <button id="shuffleFlashcardBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 hover:bg-amber-200 transition">🔀 Tráo thẻ</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-3">
+            <span>Thẻ <strong id="fcCounter" class="text-slate-800 dark:text-slate-200">1 / 1</strong></span>
+            <span>Đã đánh dấu thuộc: <strong id="fcMasteredCount" class="text-emerald-600 dark:text-emerald-400">0</strong> từ</span>
+          </div>
+
+          <!-- Thẻ 3D có thể bấm lật -->
+          <div class="flashcard-perspective max-w-xl mx-auto">
+            <div id="flashcardInner" class="flashcard-inner relative min-h-[260px] sm:min-h-[290px] cursor-pointer">
+              <!-- Mặt trước -->
+              <div class="flashcard-face absolute inset-0 rounded-2xl bg-gradient-to-br from-rose-50 via-white to-amber-50 dark:from-slate-800 dark:via-slate-900 dark:to-rose-950/30 border-2 border-rose-200/80 dark:border-rose-800/60 p-6 flex flex-col items-center justify-center text-center shadow-sm">
+                <span id="fcLevelTag" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 mb-3">HSK 1</span>
+                <div id="fcFrontHanzi" class="font-hanSerif text-4xl sm:text-6xl font-bold text-slate-900 dark:text-white mb-2">你好</div>
+                <div id="fcFrontPinyin" class="pinyin-text text-base sm:text-lg font-semibold text-rose-600 dark:text-rose-400">nǐ hǎo</div>
+                <p class="text-[11px] text-slate-400 mt-4">Bấm vào thẻ để lật xem nghĩa & mẹo nhớ</p>
+              </div>
+
+              <!-- Mặt sau -->
+              <div class="flashcard-face flashcard-back absolute inset-0 rounded-2xl bg-white dark:bg-slate-800 border-2 border-emerald-300/80 dark:border-emerald-700/70 p-5 sm:p-6 flex flex-col justify-between shadow-sm">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-hanSerif text-2xl font-bold text-slate-900 dark:text-white" id="fcBackHanzi">你好</span>
+                    <span class="pinyin-text text-sm font-semibold text-rose-600 dark:text-rose-400" id="fcBackPinyin">nǐ hǎo</span>
+                  </div>
+                  <div class="vi-text text-base sm:text-lg font-bold text-emerald-700 dark:text-emerald-400" id="fcBackMeaning">Xin chào</div>
+                  <div class="text-xs text-slate-600 dark:text-slate-300">
+                    Cấu tạo: <span id="fcBackComponents" class="font-semibold text-amber-700 dark:text-amber-300"></span>
+                  </div>
+                  <p class="vi-text text-xs text-slate-500 dark:text-slate-400 italic" id="fcBackMnemonic"></p>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-700 text-xs">
+                  <div class="font-han font-semibold text-slate-800 dark:text-slate-200" id="fcBackExampleHan"></div>
+                  <div class="vi-text text-slate-500 dark:text-slate-400" id="fcBackExampleVi"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Điều khiển nghe, lật và đánh giá thuộc từ -->
+          <div class="max-w-xl mx-auto mt-4 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <button id="fcPrevBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">← Thẻ trước</button>
+              <button id="fcSpeakBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">🔊 Nghe từ</button>
+              <button id="fcNextBtn" type="button" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Thẻ sau →</button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button id="fcNeedReviewBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 transition">
+                ↺ Cần ôn lại
+              </button>
+              <button id="fcMarkMasteredBtn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+                ✓ Đã thuộc (+10 XP)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
   </div>
 
@@ -550,8 +655,8 @@
     /**
      * =========================================================================
      * KHO DỮ LIỆU CHƯƠNG TRÌNH HỌC TIẾNG TRUNG (HSK 1 -> HSK 6)
-     * Mỗi cấp HSK có 10 - 12 bài riêng biệt, từ vựng phong phú,
-     * có gắn nhãn từ/mẫu câu tái sử dụng từ các bài trước (reviewedVocab).
+     * Thiết kế chia lát từ vựng KHÔNG TRÙNG LẶP giữa các bài học chính,
+     * kết hợp ôn tập xoắn ốc (reviewedVocab) cho các bài sau.
      * =========================================================================
      */
     const LEVEL_SPECS = [
@@ -563,57 +668,57 @@
           'Chào hỏi & làm quen',
           'Hỏi tên & quốc tịch',
           'Gia đình & người thân',
-          'Số đếm & ngày tháng',
-          'Thời gian & lịch học',
+          'Số đếm & tuổi tác',
+          'Thời gian & ngày tháng',
           'Ăn uống & đồ uống',
           'Mua sắm & giá cả',
-          'Địa điểm & đi lại',
-          'Sở thích & giải trí',
-          'Thời tiết & sức khỏe'
+          'Đi lại & phương hướng',
+          'Sở thích & học tập',
+          'Thời tiết & cảm xúc'
         ],
         coreVocab: [
-          ['你好', 'nǐ hǎo', 'Xin chào', 'Bộ 女 (nữ) + 子 (tử)', 'Đôi bên cùng khỏe đẹp thì lời chào mới trọn vẹn.'],
-          ['您好', 'nín hǎo', 'Xin chào (kính ngữ)', '你 (bạn) + 心 (tâm)', 'Xưng hô với người lớn 您 nên dùng trái tim 心 để thể hiện sự kính trọng.'],
-          ['谢谢', 'xièxie', 'Cảm ơn', 'Bộ 讠 (ngôn - lời nói)', 'Dùng lời nói chân thành 讠 để bày tỏ lòng biết ơn.'],
-          ['不客气', 'bú kèqi', 'Không có gì', '不 (không) + 客气 (khách sáo)', 'Đáp lại lời cảm ơn thật tự nhiên, không câu nệ.'],
-          ['对不起', 'duìbuqǐ', 'Xin lỗi', '对 (đúng/đối) + 不起 (không gánh nổi)', 'Nhận lỗi chân thành khi làm phiền người khác.'],
-          ['没关系', 'méi guānxi', 'Không sao', '没 (không có) + 关系 (liên quan)', 'Xua tan ngại ngùng khi có chuyện nhỏ xảy ra.'],
-          ['名字', 'míngzi', 'Tên gọi', '名 (tên: 夕 + 口) + 字', 'Buổi chạng vạng 夕 gọi tên nhau qua khẩu 口.'],
-          ['哪国人', 'nǎ guó rén', 'Người nước nào', '哪 (nào) + 国 (nước: 囗 + 玉)', 'Ngọc 玉 nằm gọn trong khuôn 囗 là quốc gia.'],
-          ['汉语', 'Hànyǔ', 'Tiếng Hán', '汉 (Hán: 氵 + 又) + 语 (讠 + 吾)', 'Lời nói 讠 tạo nên ngôn ngữ giao tiếp.'],
-          ['老师', 'lǎoshī', 'Thầy cô giáo', '老 (già/lâu năm) + 师 (thầy)', 'Người dày dạn kinh nghiệm dẫn dắt học trò.'],
-          ['学生', 'xuésheng', 'Học sinh', '学 (học) + 生 (sống/sinh ra)', 'Người miệt mài học hỏi để trưởng thành.'],
-          ['再见', 'zàijiàn', 'Tạm biệt', '再 (lại lần nữa) + 见 (nhìn/gặp)', 'Hẹn gặp lại nhau trong lần tới.'],
-          ['爸爸', 'bàba', 'Bố', 'Bộ 父 (cha) làm nền', 'Bố là chỗ dựa vững chãi trong nhà.'],
-          ['妈妈', 'māma', 'Mẹ', 'Bộ 女 (người phụ nữ) + 马', 'Người phụ nữ dịu dàng chăm sóc gia đình.'],
-          ['家', 'jiā', 'Gia đình', 'Bộ 宀 (mái nhà) + 豕 (con lợn)', 'Dưới mái nhà 宀 có đàn vật nuôi là cơ nghiệp gia đình.'],
-          ['几', 'jǐ', 'Mấy', 'Nét đơn giản chỉ con số nhỏ', 'Dùng để hỏi số lượng ít hoặc số nhỏ.'],
-          ['岁', 'suì', 'Tuổi', '山 (núi) + 夕 (chiều) + 步', 'Đếm số năm trôi qua theo vòng thời gian.'],
-          ['今天', 'jīntiān', 'Hôm nay', '今 (nay) + 天 (trời/ngày)', 'Khoảnh khắc hiện tại của ngày hôm nay.'],
-          ['现在', 'xiànzài', 'Bây giờ', '现 (hiện ra: 王 + 见) + 在', 'Thấy rõ ngay trước mắt là thời điểm hiện tại.'],
-          ['点', 'diǎn', 'Giờ / Điểm', '占 (chiếm) + 灬 (bốn chấm lửa)', 'Mốc giờ hoặc điểm nhỏ được đánh dấu rõ ràng.'],
-          ['吃', 'chī', 'Ăn', 'Bộ 口 (miệng) + 乞', 'Dùng miệng 口 để thưởng thức món ăn.'],
-          ['喝', 'hē', 'Uống', 'Bộ 口 (miệng) + 喝 phần phải', 'Đưa đồ uống vào miệng 口 khi khát.'],
-          ['米饭', 'mǐfàn', 'Cơm', '米 (hạt gạo) + 饭 (食 + 反)', 'Hạt gạo nấu chín thành bữa cơm quen thuộc.'],
-          ['茶', 'chá', 'Trà', 'Bộ 艹 (cỏ cây) + 木 + 人', 'Lá cây 艹 dưới tán cây 木 hòa cùng con người.'],
-          ['买', 'mǎi', 'Mua', 'Nét cong gọn của chữ 买', 'Hành động mua sắm đồ vật cần thiết.'],
-          ['多少钱', 'duōshao qián', 'Bao nhiêu tiền', '多少 (nhiều ít) + 钱 (钅 + 戋)', 'Hỏi giá trị tiền bạc của món đồ.'],
-          ['块', 'kuài', 'Tệ / Miếng', 'Bộ 土 (đất) + 夬', 'Khối tròn chắc như cục đất/đồng tiền.'],
-          ['去', 'qù', 'Đi', '土 (đất) + 厶', 'Di chuyển rời khỏi vị trí hiện tại.'],
-          ['来', 'lái', 'Đến', 'Hình dáng cây lúa vươn lên', 'Di chuyển hướng tới chỗ người nói.'],
-          ['这儿', 'zhèr', 'Ở đây', '这 (này: 辶 + 文) + 儿', 'Chỉ vị trí gần ngay trước mắt.'],
-          ['喜欢', 'xǐhuan', 'Thích', '喜 (vui: 壴 + 口) + 欢 (又 + 欠)', 'Vui vẻ và hài lòng khi gặp điều mình ưa.'],
-          ['看书', 'kànshū', 'Đọc sách', '看 (nhìn: 手 + 目) + 书', 'Đưa mắt 目 nhìn trang sách để tiếp thu tri thức.'],
-          ['电影', 'diànyǐng', 'Phim ảnh', '电 (điện) + 影 (景 + 彡)', 'Hình ảnh ánh sáng chuyển động trên màn ảnh.'],
-          ['天气', 'tiānqì', 'Thời tiết', '天 (trời) + 气 (hơi khí)', 'Trạng thái nắng mưa, gió mây của bầu trời.'],
-          ['冷', 'lěng', 'Lạnh', 'Bộ 冫 (hai chấm băng) + 令', 'Có băng giá 冫 nên cảm giác buốt lạnh.'],
-          ['热', 'rè', 'Nóng', '执 + 灬 (bốn chấm lửa)', 'Có lửa 灬 bên dưới nên tỏa nhiệt nóng.'],
-          ['高兴', 'gāoxìng', 'Vui mừng', '高 (cao) + 兴', 'Tâm trạng phấn khởi, vui vẻ.'],
-          ['累', 'lèi', 'Mệt mỏi', '田 (ruộng) + 糸 (sợi tơ)', 'Làm việc nhiều khiến cơ thể rã rời.'],
-          ['认识', 'rènshi', 'Nhận biết / Làm quen', '认 (讠 + 人) + 识 (讠 + 只)', 'Nhận ra và hiểu biết nhau qua lời trao đổi 讠.'],
-          ['朋友', 'péngyou', 'Bạn bè', '朋 (hai mặt trăng 月) + 友', 'Đôi bạn đồng hành, thân thiết bên nhau.'],
-          ['学校', 'xuéxiào', 'Trường học', '学 (học) + 校 (木 + 交)', 'Nơi thầy trò cùng dạy và học.'],
-          ['医院', 'yīyuàn', 'Bệnh viện', '医 (y thuật) + 院 (阝 + 完)', 'Nơi khám chữa bệnh và chăm sóc sức khỏe.']
+          ['你好', 'nǐ hǎo', 'Xin chào', '女 (nữ) + 子 (tử)', 'Hai bên cùng khỏe mạnh thì lời chào mới trọn vẹn.'],
+          ['您好', 'nín hǎo', 'Xin chào (kính ngữ)', '你 (bạn) + 心 (tâm)', 'Dùng trái tim 心 khi chào hỏi người lớn tuổi hay khách quý.'],
+          ['谢谢', 'xièxie', 'Cảm ơn', '讠 (lời nói) + 射', 'Gửi lời nói 讠 chân thành để bày tỏ lòng cảm ơn.'],
+          ['不客气', 'bú kèqi', 'Không có gì', '不 (không) + 客气', 'Đáp lại lời cảm ơn thật nhẹ nhàng, tự nhiên.'],
+          ['对不起', 'duìbuqǐ', 'Xin lỗi', '对 + 不起', 'Nhận lỗi chân thành khi làm lỡ nhịp hoặc phiền ai.'],
+          ['没关系', 'méi guānxi', 'Không sao đâu', '没 (không có) + 关系', 'Xua tan ngại ngùng khi có chuyện nhỏ không đáng kể.'],
+          ['名字', 'míngzi', 'Tên gọi', '名 (夕 + 口) + 字', 'Buổi chiều 夕 gọi nhau qua khẩu 口 là cái tên.'],
+          ['哪国人', 'nǎ guó rén', 'Người nước nào', '哪 + 国 (囗 + 玉) + 人', 'Viên ngọc 玉 trong khuôn 囗 gợi nhớ quốc gia.'],
+          ['汉语', 'Hànyǔ', 'Tiếng Hán', '汉 (氵 + 又) + 语 (讠 + 吾)', 'Lời nói 讠 tạo nên ngôn ngữ giao tiếp.'],
+          ['老师', 'lǎoshī', 'Thầy cô giáo', '老 + 师', 'Người dày dạn kinh nghiệm dẫn dắt học trò.'],
+          ['学生', 'xuésheng', 'Học sinh', '学 + 生', 'Người miệt mài học tập để trưởng thành.'],
+          ['再见', 'zàijiàn', 'Tạm biệt', '再 (lại) + 见 (gặp)', 'Hẹn gặp lại nhau trong lần tới.'],
+          ['爸爸', 'bàba', 'Bố', '父 (cha) + 巴', 'Bố là chỗ dựa vững chãi cho cả nhà.'],
+          ['妈妈', 'māma', 'Mẹ', '女 (phụ nữ) + 马', 'Người phụ nữ dịu dàng chăm sóc gia đình.'],
+          ['家', 'jiā', 'Gia đình', '宀 (mái nhà) + 豕', 'Dưới mái nhà 宀 có đàn vật nuôi là cơ nghiệp gia đình.'],
+          ['几', 'jǐ', 'Mấy', '几', 'Dùng để hỏi con số nhỏ hoặc số lượng ít.'],
+          ['岁', 'suì', 'Tuổi', '山 + 夕 + 步', 'Đếm số năm trôi qua theo vòng thời gian.'],
+          ['今天', 'jīntiān', 'Hôm nay', '今 + 天', 'Khoảnh khắc hiện tại của ngày hôm nay.'],
+          ['现在', 'xiànzài', 'Bây giờ', '现 (王 + 见) + 在', 'Thấy rõ ngay trước mắt là thời điểm hiện tại.'],
+          ['点', 'diǎn', 'Giờ / Điểm', '占 + 灬 (lửa)', 'Mốc giờ hoặc điểm nhỏ được đánh dấu rõ ràng.'],
+          ['吃', 'chī', 'Ăn', '口 (miệng) + 乞', 'Dùng miệng 口 để thưởng thức món ăn.'],
+          ['喝', 'hē', 'Uống', '氵 (nước) + 喝 phần phải', 'Đưa đồ uống vào miệng khi khát.'],
+          ['米饭', 'mǐfàn', 'Cơm', '米 (hạt gạo) + 饭', 'Hạt gạo nấu chín thành bữa cơm quen thuộc.'],
+          ['茶', 'chá', 'Trà', '艹 (cỏ cây) + 木 + 人', 'Lá cây 艹 dưới tán cây 木 hòa cùng con người.'],
+          ['买', 'mǎi', 'Mua', '买', 'Hành động mua sắm đồ vật cần thiết.'],
+          ['多少钱', 'duōshao qián', 'Bao nhiêu tiền', '多少 + 钱 (钅 + 戋)', 'Hỏi giá trị tiền bạc của món đồ.'],
+          ['块', 'kuài', 'Tệ / Miếng', '土 (đất) + 夬', 'Đơn vị tiền tệ phổ biến trong giao tiếp đời sống.'],
+          ['去', 'qù', 'Đi', '土 + 厶', 'Di chuyển rời khỏi vị trí hiện tại.'],
+          ['来', 'lái', 'Đến', '来', 'Di chuyển hướng tới chỗ người nói.'],
+          ['这儿', 'zhèr', 'Ở đây', '这 (辶 + 文) + 儿', 'Chỉ vị trí gần ngay trước mắt.'],
+          ['喜欢', 'xǐhuan', 'Thích', '喜 + 欢 (又 + 欠)', 'Vui vẻ và hài lòng khi gặp điều mình ưa.'],
+          ['看书', 'kànshū', 'Đọc sách', '看 (手 + 目) + 书', 'Đưa mắt 目 nhìn trang sách để tiếp thu tri thức.'],
+          ['电影', 'diànyǐng', 'Phim ảnh', '电 + 影 (景 + 彡)', 'Hình ảnh ánh sáng chuyển động trên màn ảnh.'],
+          ['天气', 'tiānqì', 'Thời tiết', '天 + 气', 'Trạng thái nắng mưa, gió mây của bầu trời.'],
+          ['冷', 'lěng', 'Lạnh', '冫 (băng) + 令', 'Có băng giá 冫 nên cảm giác buốt lạnh.'],
+          ['热', 'rè', 'Nóng', '执 + 灬 (lửa)', 'Có lửa 灬 bên dưới nên tỏa nhiệt nóng.'],
+          ['高兴', 'gāoxìng', 'Vui mừng', '高 + 兴', 'Tâm trạng phấn khởi, vui vẻ.'],
+          ['累', 'lèi', 'Mệt mỏi', '田 + 糸', 'Làm việc nhiều khiến cơ thể rã rời.'],
+          ['认识', 'rènshi', 'Làm quen / Nhận biết', '认 (讠 + 人) + 识 (讠 + 只)', 'Nhận ra và hiểu biết nhau qua trao đổi.'],
+          ['朋友', 'péngyou', 'Bạn bè', '朋 (月 + 月) + 友', 'Đôi bạn đồng hành, thân thiết bên nhau.'],
+          ['学校', 'xuéxiào', 'Trường học', '学 + 校 (木 + 交)', 'Nơi thầy trò cùng dạy và học.'],
+          ['医院', 'yīyuàn', 'Bệnh viện', '医 + 院 (阝 + 完)', 'Nơi khám chữa bệnh và chăm sóc sức khỏe.']
         ]
       },
       {
@@ -633,41 +738,41 @@
           'So sánh & trải nghiệm'
         ],
         coreVocab: [
-          ['坐', 'zuò', 'Ngồi / Đi xe', 'Hai người 人 ngồi trên đất 土', 'Hai người ngồi ngay ngắn trên mặt đất.'],
-          ['飞机', 'fēijī', 'Máy bay', '飞 (bay) + 机 (木 + 几)', 'Phương tiện bay lượn trên bầu trời.'],
-          ['出租车', 'chūzūchē', 'Xe taxi', '出租 (cho thuê) + 车', 'Xe có thể gọi đi bất cứ lúc nào.'],
-          ['左边', 'zuǒbiān', 'Bên trái', '左 (工 + 亻/ナ) + 边', 'Nhớ hướng bên trái khi rẽ hoặc nhìn đường.'],
-          ['右边', 'yòubiān', 'Bên phải', '右 (口 + 扌/ナ) + 边', 'Phía có bộ 口 ở trên là bên phải.'],
+          ['坐', 'zuò', 'Ngồi / Đi xe', '人 + 人 + 土', 'Hai người ngồi ngay ngắn trên mặt đất.'],
+          ['飞机', 'fēijī', 'Máy bay', '飞 + 机 (木 + 几)', 'Phương tiện bay lượn trên bầu trời.'],
+          ['出租车', 'chūzūchē', 'Xe taxi', '出租 + 车', 'Xe có thể gọi đi bất cứ lúc nào.'],
+          ['左边', 'zuǒbiān', 'Bên trái', '左 + 边 (辶)', 'Nhớ hướng bên trái khi rẽ hoặc nhìn đường.'],
+          ['右边', 'yòubiān', 'Bên phải', '右 + 边 (辶)', 'Phía có bộ 口 ở trên là bên phải.'],
           ['旁边', 'pángbiān', 'Bên cạnh', '旁 + 边 (辶)', 'Nằm ngay sát bên cạnh một vật khác.'],
           ['菜单', 'càidān', 'Thực đơn', '菜 (艹 + 采) + 单', 'Danh sách các món ăn để lựa chọn.'],
-          ['好吃', 'hǎochī', 'Ngon', '好 (ngon/tốt) + 吃 (ăn)', 'Ăn thấy vừa miệng và hấp dẫn.'],
-          ['渴', 'kě', 'Khát nước', 'Bộ 氵 (nước) + 喝 phần phải', 'Thiếu nước 氵 nên cổ họng thấy khát.'],
-          ['贵', 'guì', 'Đắt', '中 + 一 + 贝 (tiền bạc/bối)', 'Liên quan tiền của 贝 nên giá cao, đắt đỏ.'],
-          ['便宜', 'piányi', 'Rẻ', '便 (thuận tiện) + 宜', 'Giá cả dễ chịu, mua sắm thuận tiện.'],
+          ['好吃', 'hǎochī', 'Ngon', '好 + 吃', 'Ăn thấy vừa miệng và hấp dẫn.'],
+          ['渴', 'kě', 'Khát nước', '氵 (nước) + 渴 phần phải', 'Thiếu nước 氵 nên cổ họng thấy khát.'],
+          ['贵', 'guì', 'Đắt', '中 + 一 + 贝 (tiền bạc)', 'Liên quan tiền của 贝 nên giá cao, đắt đỏ.'],
+          ['便宜', 'piányi', 'Rẻ', '便 + 宜', 'Giá cả dễ chịu, mua sắm thuận tiện.'],
           ['元', 'yuán', 'Đồng / Nhân dân tệ', '二 + 儿', 'Đơn vị tiền tệ chuẩn trong giao dịch.'],
-          ['一起', 'yìqǐ', 'Cùng nhau', '一 (một) + 起 (走 + 己)', 'Cùng đứng lên và đồng hành với nhau.'],
+          ['一起', 'yìqǐ', 'Cùng nhau', '一 + 起 (走 + 己)', 'Cùng đứng lên và đồng hành với nhau.'],
           ['已经', 'yǐjīng', 'Đã', '已 + 经 (纟 + 巠)', 'Chỉ hành động hoặc trạng thái đã diễn ra.'],
           ['准备', 'zhǔnbèi', 'Chuẩn bị', '准 (冫 + 隹) + 备', 'Sẵn sàng chu đáo trước khi bắt đầu.'],
           ['跑步', 'pǎobù', 'Chạy bộ', '跑 (足 + 包) + 步', 'Dùng chân 足 sải bước nhanh để rèn sức.'],
           ['运动', 'yùndòng', 'Vận động', '运 (辶 + 云) + 动 (云 + 力)', 'Dùng sức 力 di chuyển để cơ thể khỏe mạnh.'],
           ['跳舞', 'tiàowǔ', 'Nhảy múa', '跳 (足 + 兆) + 舞', 'Chuyển động nhịp nhàng theo điệu nhạc.'],
-          ['工作', 'gōngzuò', 'Công việc', '工 (thợ/việc) + 作 (亻 + 乍)', 'Hoạt động lao động và chuyên môn hằng ngày.'],
-          ['公司', 'gōngsī', 'Công ty', '公 (công bằng/chung) + 司', 'Tổ chức làm việc tập thể.'],
-          ['忙', 'máng', 'Bận rộn', 'Bộ 忄 (tâm - lòng) + 亡', 'Trong lòng 忄 luôn có việc cần giải quyết.'],
-          ['生病', 'shēngbìng', 'Bị ốm', '生 (phát sinh) + 病 (疒 + 丙)', 'Cơ thể không khỏe, mắc bệnh.'],
-          ['药', 'yào', 'Thuốc', 'Bộ 艹 (cỏ cây) + 约', 'Thảo mộc 艹 dùng để chữa bệnh.'],
-          ['休息', 'xiūxi', 'Nghỉ ngơi', '休 (亻 tựa 木) + 息 (自 + 心)', 'Tựa vào gốc cây nghỉ ngơi cho lại sức.'],
-          ['生日', 'shēngrì', 'Sinh nhật', '生 (sinh ra) + 日 (ngày)', 'Ngày kỷ niệm năm sinh của mỗi người.'],
+          ['工作', 'gōngzuò', 'Công việc', '工 + 作 (亻 + 乍)', 'Hoạt động lao động và chuyên môn hằng ngày.'],
+          ['公司', 'gōngsī', 'Công ty', '公 + 司', 'Tổ chức làm việc tập thể.'],
+          ['忙', 'máng', 'Bận rộn', '忄 (tâm) + 亡', 'Trong lòng 忄 luôn có việc cần giải quyết.'],
+          ['生病', 'shēngbìng', 'Bị ốm', '生 + 病 (疒 + 丙)', 'Cơ thể không khỏe, mắc bệnh.'],
+          ['药', 'yào', 'Thuốc', '艹 (cỏ cây) + 约', 'Thảo mộc 艹 dùng để chữa bệnh.'],
+          ['休息', 'xiūxi', 'Nghỉ ngơi', '休 (亻 + 木) + 息 (自 + 心)', 'Tựa vào gốc cây nghỉ ngơi cho lại sức.'],
+          ['生日', 'shēngrì', 'Sinh nhật', '生 + 日', 'Ngày kỷ niệm năm sinh của mỗi người.'],
           ['礼物', 'lǐwù', 'Quà tặng', '礼 (礻 + 豊) + 物 (牜 + 勿)', 'Món quà gửi gắm tình cảm.'],
           ['快乐', 'kuàilè', 'Vui vẻ', '快 (忄 + 夬) + 乐', 'Cảm giác nhẹ nhõm, vui tươi trong lòng.'],
-          ['比', 'bǐ', 'So với', 'Hai hình người đứng cạnh nhau', 'Đặt hai đối tượng cạnh nhau để đối chiếu.'],
+          ['比', 'bǐ', 'So với', '匕 + 匕', 'Đặt hai đối tượng cạnh nhau để đối chiếu.'],
           ['更', 'gèng', 'Hơn nữa', '一 + 日 + 攵', 'Tăng thêm một mức so với trước.'],
           ['觉得', 'juéde', 'Cảm thấy', '觉 + 得 (彳 + 垬)', 'Cảm nhận và suy nghĩ trong lòng.'],
           ['虽然', 'suīrán', 'Tuy rằng', '虽 (口 + 虫) + 然', 'Mở đầu vế nhượng bộ trong câu ghép.'],
           ['但是', 'dànshì', 'Nhưng mà', '但 (亻 + 旦) + 是', 'Chuyển ý sang vế ngược lại hoặc bổ sung.'],
           ['所以', 'suǒyǐ', 'Cho nên', '所 (户 + 斤) + 以', 'Nêu kết quả rút ra từ nguyên nhân trước đó.'],
           ['因为', 'yīnwèi', 'Bởi vì', '因 (囗 + 大) + 为', 'Nêu lý do, nguyên nhân của sự việc.'],
-          ['懂', 'dǒng', 'Hiểu', 'Bộ 忄 (tâm) + 董', 'Dùng tâm trí 忄 để nắm bắt ý nghĩa.'],
+          ['懂', 'dǒng', 'Hiểu', '忄 (tâm) + 董', 'Dùng tâm trí 忄 để nắm bắt ý nghĩa.'],
           ['告诉', 'gàosu', 'Cho biết', '告 (牛 + 口) + 诉 (讠 + 斥)', 'Dùng lời nói 讠 và miệng 口 truyền đạt thông tin.']
         ]
       },
@@ -689,36 +794,36 @@
           'Tư vấn & quyết định'
         ],
         coreVocab: [
-          ['旅游', 'lǚyóu', 'Du lịch', '旅 (方 + 夂) + 游 (氵 + 斿)', 'Đi xa khám phá cảnh đẹp và văn hóa.'],
+          ['旅游', 'lǚyóu', 'Du lịch', '旅 + 游 (氵 + 斿)', 'Đi xa khám phá cảnh đẹp và văn hóa.'],
           ['护照', 'hùzhào', 'Hộ chiếu', '护 (扌 + 户) + 照 (昭 + 灬)', 'Giấy tờ tùy thân khi xuất nhập cảnh.'],
           ['安排', 'ānpái', 'Sắp xếp', '安 (宀 + 女) + 排 (扌 + 非)', 'Bố trí công việc, thời gian hợp lý.'],
           ['预订', 'yùdìng', 'Đặt trước', '预 + 订 (讠 + 丁)', 'Giữ chỗ hoặc đặt dịch vụ từ sớm.'],
-          ['行李', 'xíngli', 'Hành lý', '行 (bước đi) + 李 (木 + 子)', 'Đồ đạc mang theo trong chuyến đi.'],
-          ['方便', 'fāngbiàn', 'Thuận tiện', '方 (vuông/phương) + 便', 'Dễ dàng, tiết kiệm thời gian và công sức.'],
+          ['行李', 'xíngli', 'Hành lý', '行 + 李 (木 + 子)', 'Đồ đạc mang theo trong chuyến đi.'],
+          ['方便', 'fāngbiàn', 'Thuận tiện', '方 + 便', 'Dễ dàng, tiết kiệm thời gian và công sức.'],
           ['特色', 'tèsè', 'Đặc sắc', '特 (牜 + 寺) + 色', 'Nét riêng nổi bật tạo dấu ấn.'],
-          ['新鲜', 'xīnxiān', 'Tươi mới', '新 (立 + 木 + 斤) + 鲜 (鱼 + 羊)', 'Cá 鱼 và dê 羊 tươi ngon, mới mẻ.'],
+          ['新鲜', 'xīnxiān', 'Tươi mới', '新 + 鲜 (鱼 + 羊)', 'Cá 鱼 và dê 羊 tươi ngon, mới mẻ.'],
           ['咸', 'xián', 'Mặn', '戌 + 口 (miệng)', 'Vị mặn cảm nhận qua vị giác ở miệng 口.'],
-          ['上网', 'shàngwǎng', 'Lên mạng', '上 (lên) + 网 (mạng lưới)', 'Truy cập internet và không gian mạng.'],
-          ['快递', 'kuàidì', 'Chuyển phát nhanh', '快 (nhanh) + 递 (辶 + 弟)', 'Vận chuyển bưu phẩm nhanh chóng tới tay.'],
+          ['上网', 'shàngwǎng', 'Lên mạng', '上 + 网', 'Truy cập internet và không gian mạng.'],
+          ['快递', 'kuàidì', 'Chuyển phát nhanh', '快 + 递 (辶 + 弟)', 'Vận chuyển bưu phẩm nhanh chóng tới tay.'],
           ['质量', 'zhìliàng', 'Chất lượng', '质 + 量 (旦 + 里)', 'Mức độ tốt và độ bền của sản phẩm/dịch vụ.'],
-          ['复习', 'fùxí', 'Ôn tập', '复 + 习 (羽 + 羽)', 'Học lại bài cũ như chim non tập bay nhiều lần 羽.'],
+          ['复习', 'fùxí', 'Ôn tập', '复 + 习 (羽 + 羽)', 'Học lại bài cũ như tập đi tập lại nhiều lần.'],
           ['提高', 'tígāo', 'Nâng cao', '提 (扌 + 是) + 高', 'Đưa trình độ hoặc hiệu quả lên mức cao hơn.'],
-          ['坚持', 'jiānchí', 'Kiên trì', '坚 (紧 + 土) + 持 (扌 + 寺)', 'Giữ vững mục tiêu không bỏ cuộc.'],
-          ['环境', 'huánjìng', 'Môi trường', '环 (王 + 不) + 境 (土 + 竟)', 'Không gian sống và điều kiện tự nhiên xung quanh.'],
+          ['坚持', 'jiānchí', 'Kiên trì', '坚 + 持 (扌 + 寺)', 'Giữ vững mục tiêu không bỏ cuộc.'],
+          ['环境', 'huánjìng', 'Môi trường', '环 + 境 (土 + 竟)', 'Không gian sống và điều kiện tự nhiên xung quanh.'],
           ['保护', 'bǎohù', 'Bảo vệ', '保 (亻 + 呆) + 护 (扌 + 户)', 'Che chở, giữ gìn khỏi tổn hại.'],
           ['影响', 'yǐngxiǎng', 'Ảnh hưởng', '影 + 响 (口 + 乡)', 'Tác động làm thay đổi tình hình hoặc suy nghĩ.'],
           ['迷路', 'mílù', 'Lạc đường', '迷 (辶 + 米) + 路 (足 + 各)', 'Đi lạc khỏi tuyến đường quen thuộc.'],
           ['着急', 'zháojí', 'Lo lắng / Vội', '着 + 急 (及 + 心)', 'Trong lòng 心 thấy gấp gáp, sốt ruột.'],
-          ['解决', 'jiějué', 'Giải quyết', '解 (角 + 刀 + 牛) + 决 (冫 + 夬)', 'Tháo gỡ và xử lý dứt điểm vấn đề.'],
+          ['解决', 'jiějué', 'Giải quyết', '解 + 决 (冫 + 夬)', 'Tháo gỡ và xử lý dứt điểm vấn đề.'],
           ['决定', 'juédìng', 'Quyết định', '决 + 定 (宀 + 正)', 'Chốt phương án lựa chọn sau cân nhắc.'],
-          ['建议', 'jiànyì', 'Đề xuất', '建 (廴 + 聿) + 议 (讠 + 义)', 'Đưa ra ý kiến tham khảo xây dựng.'],
+          ['建议', 'jiànyì', 'Đề xuất', '建 + 议 (讠 + 义)', 'Đưa ra ý kiến tham khảo xây dựng.'],
           ['选择', 'xuǎnzé', 'Lựa chọn', '选 (辶 + 先) + 择 (扌 + 睪)', 'Chọn ra phương án phù hợp nhất.'],
           ['变化', 'biànhuà', 'Thay đổi', '变 + 化 (亻 + 匕)', 'Sự chuyển biến khác đi so với trước.'],
           ['经验', 'jīngyàn', 'Kinh nghiệm', '经 + 验 (马 + 佥)', 'Kiến thức tích lũy qua thực tế trải nghiệm.'],
           ['满意', 'mǎnyì', 'Hài lòng', '满 (氵 + 满) + 意 (音 + 心)', 'Lòng 心 thấy thỏa mãn và vừa ý.'],
           ['参加', 'cānjiā', 'Tham gia', '参 + 加 (力 + 口)', 'Góp mặt vào hoạt động hoặc sự kiện.'],
           ['讨论', 'tǎolùn', 'Thảo luận', '讨 (讠 + 寸) + 论 (讠 + 仑)', 'Cùng trao đổi ý kiến 讠 để làm rõ vấn đề.'],
-          ['解释', 'jiěshì', 'Giải thích', '解 + 释 (釆 + 译)', 'Trình bày rõ ràng để người khác hiểu.'],
+          ['解释', 'jiěshì', 'Giải thích', '解 + 释', 'Trình bày rõ ràng để người khác hiểu.'],
           ['重要', 'zhòngyào', 'Quan trọng', '重 + 要 (覀 + 女)', 'Giữ vai trò then chốt, không thể xem nhẹ.'],
           ['一般', 'yìbān', 'Thông thường', '一 + 般 (舟 + 殳)', 'Mức độ phổ biến, bình thường.'],
           ['其实', 'qíshí', 'Thực ra', '其 + 实 (宀 + 贯)', 'Sự thật ẩn sau vẻ bề ngoài.']
@@ -744,12 +849,12 @@
         coreVocab: [
           ['简历', 'jiǎnlì', 'Sơ yếu lý lịch', '简 (竹 + 间) + 历 (厂 + 厤)', 'Tóm tắt quá trình học tập và kinh nghiệm.'],
           ['招聘', 'zhāopìn', 'Tuyển dụng', '招 (扌 + 召) + 聘 (耳 + 聘)', 'Tìm kiếm và mời nhân sự phù hợp.'],
-          ['优势', 'yōushì', 'Ưu thế', '优 (亻 + 尤) + 势 (执 + 丸)', 'Điểm mạnh nổi trội giúp tạo lợi thế.'],
-          ['效率', 'xiàolǜ', 'Hiệu suất', '效 (交 + 攵) + 率', 'Tỷ lệ giữa kết quả đạt được và nguồn lực bỏ ra.'],
-          ['配合', 'pèihé', 'Phối hợp', '配 (酉 + 己) + 合 (人 + 一 + 口)', 'Hiệp lực ăn ý để hoàn thành việc chung.'],
-          ['任务', 'rènwu', 'Nhiệm vụ', '任 (亻 + 壬) + 务 (夂 + 力)', 'Công việc được giao phó cần hoàn thành.'],
-          ['规律', 'guīlǜ', 'Quy luật', '规 (夫 + 见) + 律 (彳 + 聿)', 'Mối liên hệ lặp lại có trật tự của sự vật.'],
-          ['压力', 'yālì', 'Áp lực', '压 (厂 + 土) + 力 (sức mạnh)', 'Sức ép tâm lý hoặc khối lượng công việc.'],
+          ['优势', 'yōushì', 'Ưu thế', '优 (亻 + 尤) + 势', 'Điểm mạnh nổi trội giúp tạo lợi thế.'],
+          ['效率', 'xiàolǜ', 'Hiệu suất', '效 + 率', 'Tỷ lệ giữa kết quả đạt được và nguồn lực bỏ ra.'],
+          ['配合', 'pèihé', 'Phối hợp', '配 (酉 + 己) + 合', 'Hiệp lực ăn ý để hoàn thành việc chung.'],
+          ['任务', 'rènwu', 'Nhiệm vụ', '任 (亻 + 壬) + 务', 'Công việc được giao phó cần hoàn thành.'],
+          ['规律', 'guīlǜ', 'Quy luật', '规 + 律 (彳 + 聿)', 'Mối liên hệ lặp lại có trật tự của sự vật.'],
+          ['压力', 'yālì', 'Áp lực', '压 (厂 + 土) + 力', 'Sức ép tâm lý hoặc khối lượng công việc.'],
           ['浪费', 'làngfèi', 'Lãng phí', '浪 (氵 + 良) + 费 (弗 + 贝)', 'Tiêu tốn tiền bạc 贝 hoặc thời gian vô ích.'],
           ['投资', 'tóuzī', 'Đầu tư', '投 (扌 + 殳) + 资 (次 + 贝)', 'Bỏ vốn 贝 vào hoạt động sinh lời/giá trị.'],
           ['预算', 'yùsuàn', 'Ngân sách', '预 + 算 (竹 + 具)', 'Kế hoạch tính toán thu chi trước.'],
@@ -760,7 +865,7 @@
           ['传统', 'chuántǒng', 'Truyền thống', '传 (亻 + 专) + 统 (纟 + 充)', 'Giá trị văn hóa lâu đời truyền từ thế hệ trước.'],
           ['继承', 'jìchéng', 'Kế thừa', '继 (纟 + 断) + 承', 'Tiếp nối và phát huy di sản, thành quả.'],
           ['丰富', 'fēngfù', 'Phong phú', '丰 + 富 (宀 + 畐)', 'Dồi dào, đa dạng về nội dung hoặc trải nghiệm.'],
-          ['心理', 'xīnlǐ', 'Tâm lý', '心 (trái tim/tâm trí) + 理 (王 + 里)', 'Trạng thái tình cảm và tư duy bên trong.'],
+          ['心理', 'xīnlǐ', 'Tâm lý', '心 + 理 (王 + 里)', 'Trạng thái tình cảm và tư duy bên trong.'],
           ['调节', 'tiáojié', 'Điều tiết', '调 (讠 + 周) + 节 (艹 + 卩)', 'Điều chỉnh cho cân bằng và phù hợp.'],
           ['乐观', 'lèguān', 'Lạc quan', '乐 + 观 (又 + 见)', 'Nhìn nhận sự việc theo hướng tích cực.'],
           ['智能', 'zhìnéng', 'Thông minh', '智 (知 + 日) + 能', 'Có khả năng xử lý và thích ứng linh hoạt.'],
@@ -768,10 +873,10 @@
           ['趋势', 'qūshì', 'Xu hướng', '趋 (走 + 刍) + 势', 'Chiều hướng vận động phát triển phổ biến.'],
           ['责任', 'zérèn', 'Trách nhiệm', '责 + 任', 'Bổn phận và cam kết đối với hành động của mình.'],
           ['贡献', 'gòngxiàn', 'Đóng góp', '贡 (工 + 贝) + 献', 'Cống hiến sức lực hoặc giá trị cho tập thể.'],
-          ['支持', 'zhīchí', 'Ủng hộ', '支 (十 + 又) + 持', 'Đồng tình và tiếp sức cho người khác.'],
+          ['支持', 'zhīchí', 'Ủng hộ', '支 + 持', 'Đồng tình và tiếp sức cho người khác.'],
           ['沟通', 'gōutōng', 'Giao tiếp / Trao đổi', '沟 (氵 + 勾) + 通 (辶 + 甬)', 'Kết nối thông tin để hai bên hiểu nhau.'],
           ['理解', 'lǐjiě', 'Thấu hiểu', '理 + 解', 'Nắm bắt rõ ý nghĩa và hoàn cảnh của đối phương.'],
-          ['克服', 'kèfú', 'Khắc phục', '克 (十 + 兄) + 服 (月 + 卩)', 'Vượt qua khó khăn, trở ngại để tiến lên.']
+          ['克服', 'kèfú', 'Khắc phục', '克 + 服 (月 + 卩)', 'Vượt qua khó khăn, trở ngại để tiến lên.']
         ]
       },
       {
@@ -801,7 +906,7 @@
           ['合作', 'hézuò', 'Hợp tác', '合 + 作', 'Cùng chung tay phối hợp vì mục tiêu chung.'],
           ['可持续', 'kěchíxù', 'Bền vững', '可 + 持续', 'Duy trì phát triển lâu dài không cạn kiệt.'],
           ['资源', 'zīyuán', 'Tài nguyên', '资 + 源 (氵 + 原)', 'Nguồn lực tự nhiên hoặc xã hội có thể khai thác.'],
-          ['排放', 'páifàng', 'Khí thải', '排 + 放 (方 + 攵)', 'Thải khí hoặc chất thải ra môi trường.'],
+          ['排放', 'páifàng', 'Thải ra / Sự phát thải', '排 + 放 (方 + 攵)', 'Đưa khí, nước hoặc chất thải ra môi trường.'],
           ['基础设施', 'jīchǔ shèshī', 'Cơ sở hạ tầng', '基础 + 设施', 'Hệ thống nền tảng giao thông, điện nước, viễn thông.'],
           ['宜居', 'yíjū', 'Đáng sống', '宜 + 居 (尸 + 古)', 'Môi trường sống thoải mái, phù hợp an cư.'],
           ['规划', 'guīhuà', 'Quy hoạch', '规 + 划', 'Lập phương án tổng thể dài hạn.'],
@@ -810,13 +915,13 @@
           ['核实', 'héshí', 'Xác minh', '核 (木 + 亥) + 实', 'Kiểm tra lại để khẳng định tính chính xác.'],
           ['审美', 'shěnměi', 'Thẩm mỹ', '审 (宀 + 申) + 美 (羊 + 大)', 'Cảm nhận và đánh giá cái đẹp.'],
           ['灵感', 'línggǎn', 'Cảm hứng', '灵 + 感 (咸 + 心)', 'Ý tưởng lóe sáng đầy cảm xúc.'],
-          ['原创', 'yuánchuàng', 'Nguyên bản / Sáng tạo gốc', '原 + 创', 'Tác phẩm hoặc ý tưởng tự sáng tạo ban đầu.'],
+          ['原创', 'yuánchuàng', 'Nguyên bản', '原 + 创', 'Tác phẩm hoặc ý tưởng tự sáng tạo ban đầu.'],
           ['动机', 'dòngjī', 'Động cơ', '动 + 机', 'Lý do nội tại thúc đẩy hành động.'],
           ['偏见', 'piānjiàn', 'Định kiến', '偏 (亻 + 扁) + 见', 'Nhận định phiến diện thiếu căn cứ.'],
-          ['评估', 'pínggū', 'Đánh giá', '评 (讠 + 平) + 估 (亻 + 古)', 'Xem xét, lượng định giá trị hoặc mức độ.'],
+          ['评估', 'pínggū', 'Đánh giá', '评 (讠 + 平) + 估 (亻 + 古)', 'Xem xét và xác định giá trị, chất lượng hoặc mức độ.'],
           ['终身学习', 'zhōngshēn xuéxí', 'Học tập suốt đời', '终身 + 学习', 'Duy trì việc học hỏi xuyên suốt cuộc đời.'],
           ['启发', 'qǐfā', 'Gợi mở', '启 (户 + 口) + 发', 'Khơi gợi suy nghĩ và ý tưởng mới.'],
-          ['实践', 'shíjiàn', 'Thực tiễn', '实 + 践 (足 + 浅)', 'Hoạt động hành động thực tế kiểm nghiệm lý thuyết.'],
+          ['实践', 'shíjiàn', 'Thực tiễn / Thực hành', '实 + 践 (足 + 浅)', 'Hoạt động thực tế nhằm kiểm nghiệm và vận dụng lý thuyết.'],
           ['老龄化', 'lǎolínghuà', 'Già hóa dân số', '老龄 + 化', 'Tỷ trọng người cao tuổi tăng lên trong dân số.'],
           ['保障', 'bǎozhàng', 'Bảo đảm / An sinh', '保 + 障 (阝 + 章)', 'Che chở và tạo nền tảng an toàn cho cuộc sống.'],
           ['医疗', 'yīliáo', 'Y tế', '医 + 疗 (疒 + 了)', 'Hệ thống chăm sóc và điều trị sức khỏe.'],
@@ -824,10 +929,10 @@
           ['变革', 'biàngé', 'Cải cách / Biến đổi', '变 + 革', 'Sự thay đổi sâu sắc mang tính chuyển đổi.'],
           ['战略', 'zhànlüè', 'Chiến lược', '战 + 略 (田 + 各)', 'Định hướng lớn và dài hạn cho mục tiêu trọng yếu.'],
           ['包容', 'bāoróng', 'Bao dung', '包 + 容 (宀 + 谷)', 'Rộng lòng chấp nhận sự khác biệt.'],
-          ['认同', 'rèntóng', 'Đồng nhất / Công nhận', '认 + 同', 'Cảm thấy đồng điệu và thừa nhận giá trị chung.'],
+          ['认同', 'rèntóng', 'Đồng tình / Công nhận', '认 + 同', 'Đồng ý, thừa nhận hoặc xem một quan điểm, giá trị là phù hợp.'],
           ['多样化', 'duōyànghuà', 'Đa dạng hóa', '多样 + 化', 'Mở rộng thêm nhiều hình thức, lựa chọn khác nhau.'],
           ['逻辑', 'luójí', 'Logic', '逻 (辶 + 罗) + 辑 (车 + 咠)', 'Mạch tư duy chặt chẽ, hợp lý.'],
-          ['本质', 'běnzhì', 'Bản chất', '本 (木 có gạch gốc) + 质', 'Thuộc tính cốt lõi bên trong của sự vật.'],
+          ['本质', 'běnzhì', 'Bản chất', '本 + 质', 'Thuộc tính cốt lõi bên trong của sự vật.'],
           ['尽管', 'jǐnguǎn', 'Mặc dù', '尽 + 管 (竹 + 官)', 'Dùng để dẫn ý nhượng bộ rõ ràng.']
         ]
       },
@@ -885,49 +990,56 @@
           ['辩证', 'biànzhèng', 'Biện chứng', '辩 + 证', 'Xem xét sự vật toàn diện, vận động và tương tác.'],
           ['切忌', 'qièjì', 'Tuyệt đối tránh', '切 + 忌 (己 + 心)', 'Điều cần kiên quyết tránh phạm phải.'],
           ['精辟', 'jīngpì', 'Sâu sắc súc tích', '精 + 辟', 'Diễn đạt ngắn gọn nhưng chạm đúng trọng tâm.'],
-          ['脉络', 'màiluò', 'Mạch lạc', '脉 (月 + 永) + 络 (纟 + 各)', 'Hệ thống đường nét kết nối rõ ràng.']
+          ['脉络', 'màiluò', 'Mạch diễn biến / Hệ thống liên kết', '脉 (月 + 永) + 络 (纟 + 各)', 'Trình tự và mối liên hệ giữa các sự việc, ý tưởng hoặc chi tiết.']
         ]
       }
     ];
 
     /**
-     * Sinh danh sách bài học cho từng cấp HSK (10 - 12 bài/mục),
-     * mỗi bài có ít nhất 10 từ vựng trọn vẹn (không tách nhầm từ),
-     * có phân tích Hán tự (bộ thủ/cấu tạo + 1 câu mẹo nhớ ngắn gọn)
-     * và câu hội thoại thuần tiếng Trung (không trộn tiếng Việt vào giữa chữ Hán).
+     * Xây dựng lộ trình bài học với cơ chế chia lát từ vựng KHÔNG TRÙNG LẶP
+     * giữa các bài học chính, đồng thời tạo phần ôn tập xoắn ốc (reviewedVocab)
+     * từ các từ đã xuất hiện ở những bài trước đó.
      */
     function buildFullCurriculum() {
       const lessons = [];
       let globalIndex = 0;
 
       LEVEL_SPECS.forEach((spec) => {
+        const pool = spec.coreVocab.map(raw => ({
+          hanzi: raw[0],
+          pinyin: raw[1],
+          meaning: raw[2],
+          components: raw[3],
+          mnemonic: raw[4]
+        }));
+
+        const wordsPerLesson = Math.max(3, Math.floor(pool.length / spec.count));
+
         for (let i = 0; i < spec.count; i++) {
           const lessonNum = i + 1;
           const topic = spec.topics[i] || `Chủ đề ${lessonNum}`;
           const id = `${spec.level.toLowerCase().replace(/\s+/g, '')}-lesson-${lessonNum}`;
 
-          // Lấy ít nhất 10 từ vựng trọn vẹn cho mỗi bài
-          const vocabCount = Math.max(10, Math.min(12, spec.coreVocab.length));
-          const picked = [];
-          for (let k = 0; k < vocabCount; k++) {
-            const raw = spec.coreVocab[(i * 2 + k) % spec.coreVocab.length];
-            picked.push({
-              hanzi: raw[0],
-              pinyin: raw[1],
-              meaning: raw[2],
-              components: raw[3],
-              mnemonic: raw[4],
-              exampleHan: `我们今天练习“${raw[0]}”。`,
-              examplePinyin: `Wǒmen jīntiān liànxí “${raw[1]}”.`,
-              exampleVi: `Hôm nay chúng ta luyện từ "${raw[2]}".`
-            });
-          }
+          const startIdx = i * wordsPerLesson;
+          const endIdx = (i === spec.count - 1) ? pool.length : startIdx + wordsPerLesson;
+          const slice = pool.slice(startIdx, endIdx);
 
-          const priorPool = lessons.slice(Math.max(0, lessons.length - 6)).flatMap(l => l.vocab);
+          const picked = slice.map(item => ({
+            hanzi: item.hanzi,
+            pinyin: item.pinyin,
+            meaning: item.meaning,
+            components: item.components,
+            mnemonic: item.mnemonic,
+            exampleHan: `我们今天练习“${item.hanzi}”。`,
+            examplePinyin: `Wǒmen jīntiān liànxí “${item.pinyin}”.`,
+            exampleVi: `Hôm nay chúng ta luyện từ "${item.meaning}".`
+          }));
+
+          const priorPool = lessons.slice(Math.max(0, lessons.length - 5)).flatMap(l => l.vocab);
           const reviewedVocab = [];
           if (priorPool.length > 0) {
-            for (let r = 0; r < Math.min(3, priorPool.length); r++) {
-              const cand = priorPool[(globalIndex + r * 3) % priorPool.length];
+            for (let r = 0; r < Math.min(2, priorPool.length); r++) {
+              const cand = priorPool[(globalIndex + r * 2) % priorPool.length];
               if (cand && !reviewedVocab.some(x => x.hanzi === cand.hanzi)) {
                 reviewedVocab.push(cand);
               }
@@ -935,13 +1047,12 @@
           }
 
           const w1 = picked[0];
-          const w2 = picked[1];
-          const w3 = picked[2];
-          const w4 = picked[3];
-          const rev1 = reviewedVocab[0] || picked[4];
-          const rev2 = reviewedVocab[1] || picked[5];
+          const w2 = picked[1] || picked[0];
+          const w3 = picked[2] || w2;
+          const w4 = picked[3] || w1;
+          const rev1 = reviewedVocab[0] || w2;
+          const rev2 = reviewedVocab[1] || w3;
 
-          // Câu hội thoại thuần tiếng Trung, rõ ràng, không chèn nghĩa Việt vào giữa câu
           const dialogues = [
             {
               speaker: 'Người học A',
@@ -983,13 +1094,13 @@
               hanzi: `请跟我读一遍“${w1.hanzi}”。`,
               pinyin: `Qǐng gēn wǒ dú yíbiàn “${w1.pinyin}”.`,
               meaning: `Hãy đọc theo mình một lần "${w1.meaning}".`,
-              tip: `Luyện phát âm chuẩn từ "${w1.hanzi}" (${w1.meaning}).`
+              tip: `Shadowing ngay sau khi nghe mẫu từ "${w1.hanzi}" (${w1.meaning}).`
             },
             {
               hanzi: `我把“${rev1.hanzi}”和“${w2.hanzi}”放在一起用。`,
               pinyin: `Wǒ bǎ “${rev1.pinyin}” hé “${w2.pinyin}” fàng zài yìqǐ yòng.`,
               meaning: `Mình dùng ghép "${rev1.meaning}" và "${w2.meaning}" với nhau.`,
-              tip: `Nối từ cũ "${rev1.hanzi}" với từ mới "${w2.hanzi}".`
+              tip: `Nối từ ôn tập "${rev1.hanzi}" với từ mới "${w2.hanzi}".`
             },
             {
               hanzi: `关于“${w3.hanzi}”，你有什么想法？`,
@@ -1002,7 +1113,7 @@
           const roleplayScenarios = [
             {
               title: `Tình huống ${lessonNum}: ${topic}`,
-              desc: `Đối thoại ngắn gọn xoay quanh "${w1.hanzi}" và từ đã học "${rev1.hanzi}".`,
+              desc: `Đối thoại ngắn gọn xoay quanh "${w1.hanzi}" và từ ôn tập "${rev1.hanzi}".`,
               partnerHanzi: `你今天用到了“${w1.hanzi}”和“${rev1.hanzi}”吗？`,
               partnerPinyin: `Nǐ jīntiān yòngdào le “${w1.pinyin}” hé “${rev1.pinyin}” ma?`,
               partnerVi: `Hôm nay bạn có dùng tới "${w1.meaning}" và "${rev1.meaning}" không?`,
@@ -1030,7 +1141,7 @@
             group: spec.group,
             topic,
             title: `Bài ${lessonNum}: ${topic}`,
-            description: `${spec.level} · Chủ đề "${topic}" (${picked.length} từ vựng trọng tâm & phân tích Hán tự).`,
+            description: `${spec.level} · Chủ đề "${topic}" (${picked.length} từ mới riêng biệt · ôn tập xoắn ốc).`,
             vocab: picked,
             reviewedVocab,
             spokenPhrases,
@@ -1096,12 +1207,15 @@
      * QUẢN LÝ TRẠNG THÁI (STATE) & LƯU TRỮ LOCALSTORAGE CÓ XỬ LÝ LỖI
      * =========================================================================
      */
-    const STORAGE_KEY = 'han_ngu_toan_dien_index_v3';
+    const STORAGE_KEY = 'han_ngu_toan_dien_fixed_v5';
 
     const defaultState = {
       darkMode: false,
       xp: 0,
       completedLessons: [],
+      masteredWords: [],
+      speechXpAwards: [],
+      writingXpAwards: [],
       currentLessonId: CURRICULUM[0].id,
       currentSkill: 'listen',
       levelFilter: 'ALL',
@@ -1119,7 +1233,10 @@
       showRoleplayAnswer: true,
       writingPromptIndex: 0,
       selectedWritingChar: '你',
-      penSize: 11
+      penSize: 11,
+      fcSource: 'lesson',
+      fcIndex: 0,
+      fcFlipped: false
     };
 
     function loadState() {
@@ -1130,7 +1247,11 @@
         return {
           ...defaultState,
           ...parsed,
-          completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : []
+          completedLessons: Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [],
+          masteredWords: Array.isArray(parsed.masteredWords) ? parsed.masteredWords : [],
+          speechXpAwards: Array.isArray(parsed.speechXpAwards) ? parsed.speechXpAwards : [],
+          writingXpAwards: Array.isArray(parsed.writingXpAwards) ? parsed.writingXpAwards : [],
+          xp: Number.isFinite(Number(parsed.xp)) ? Math.max(0, Number(parsed.xp)) : 0
         };
       } catch (err) {
         return { ...defaultState };
@@ -1138,18 +1259,23 @@
     }
 
     let state = loadState();
+    if (!CURRICULUM.some(lesson => lesson.id === state.currentLessonId)) state.currentLessonId = CURRICULUM[0].id;
+    state.xp = Math.max(0, Number(state.xp) || 0);
+    state.speechXpAwards = [...new Set(state.speechXpAwards)];
+    state.writingXpAwards = [...new Set(state.writingXpAwards)];
 
+    let storageWarningShown = false;
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (err) {
-        // Bỏ qua nếu trình duyệt chặn localStorage
+        if (!storageWarningShown) {
+          storageWarningShown = true;
+          showToast('Không thể lưu tiến độ trên thiết bị này. Hãy bật quyền lưu trữ hoặc dùng trình duyệt khác.', 'warn');
+        }
       }
     }
 
-    /**
-     * Hiển thị thông báo nổi thay thế alert()
-     */
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
@@ -1233,7 +1359,6 @@
         utterance.onend = finishOnce;
         utterance.onerror = finishOnce;
 
-        // Dự phòng nếu trình duyệt không kích hoạt onend trên một số thiết bị
         const fallbackMs = Math.max(1500, Math.min(9000, text.length * 190));
         const guardTimer = setTimeout(finishOnce, fallbackMs);
         const origOnEnd = utterance.onend;
@@ -1331,7 +1456,7 @@
       }
     }
 
-    function applyPinyinVisibility() {
+    function applyLanguageVisibility() {
       document.querySelectorAll('.pinyin-text').forEach(el => {
         el.style.display = state.showPinyin ? '' : 'none';
       });
@@ -1342,7 +1467,6 @@
       const viLabel = document.getElementById('vietnameseStateLabel');
       if (viLabel) viLabel.textContent = state.showVietnamese ? 'Bật' : 'Tắt';
     }
-
 
     /**
      * =========================================================================
@@ -1421,6 +1545,8 @@
       state.speakIndex = 0;
       state.roleplayIndex = 0;
       state.writingPromptIndex = 0;
+      state.fcIndex = 0;
+      state.fcFlipped = false;
       currentQuizIndex = 0;
 
       const lesson = getCurrentLesson();
@@ -1434,7 +1560,7 @@
 
     /**
      * =========================================================================
-     * RENDER NỘI DUNG 4 KỸ NĂNG
+     * RENDER NỘI DUNG CÁC KỸ NĂNG & FLASHCARD
      * =========================================================================
      */
     function renderCurrentLesson() {
@@ -1450,7 +1576,8 @@
       renderSpeakingTab(lesson);
       renderReadingTab(lesson);
       renderWritingTab(lesson);
-      applyPinyinVisibility();
+      renderFlashcardTab(lesson);
+      applyLanguageVisibility();
     }
 
     function switchSkillTab(skillName) {
@@ -1460,17 +1587,23 @@
 
       document.querySelectorAll('.skill-tab').forEach(btn => {
         const isSelected = btn.dataset.skill === skillName;
+        const extraSpan = btn.dataset.skill === 'flashcard' ? 'col-span-2 sm:col-span-1 ' : '';
         btn.className = isSelected
-          ? 'skill-tab active flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition'
-          : 'skill-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+          ? `${extraSpan}skill-tab active flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow-sm transition`
+          : `${extraSpan}skill-tab flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition`;
       });
 
       document.querySelectorAll('.skill-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `panel-${skillName}`);
+        const shouldHide = panel.id !== `panel-${skillName}`;
+        panel.hidden = shouldHide;
+        panel.classList.toggle('hidden', shouldHide);
       });
 
       if (skillName === 'write') {
         resizeCanvas();
+      } else if (skillName === 'flashcard') {
+        renderFlashcardTab(getCurrentLesson());
+        applyLanguageVisibility();
       }
     }
 
@@ -1687,35 +1820,60 @@
       document.getElementById('roleplayResultBox').classList.add('hidden');
     }
 
-    function evaluateSpeechMatch(spokenText, expectedText, awardXp = true) {
-      const cleanSpoken = spokenText.replace(/[\s，。！？、？：；“”‘’.,!?]/g, '').trim();
-      const cleanExpected = expectedText.replace(/[\s，。！？、？：；“”‘’.,!?]/g, '').trim();
+    function normalizeChineseForComparison(value) {
+      return String(value || '').normalize('NFKC').replace(/[\s，。！？、：；“”‘’.,!?;:、（）()【】\[\]《》「」『』]/g, '');
+    }
 
+    function calculateEditSimilarity(actual, expected) {
+      const a = [...actual];
+      const b = [...expected];
+      if (!a.length || !b.length) return 0;
+      // Levenshtein distance respects character order, omissions, insertions and repeats.
+      let previous = Array.from({ length: b.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= a.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          current[j] = Math.min(
+            current[j - 1] + 1,
+            previous[j] + 1,
+            previous[j - 1] + cost
+          );
+        }
+        previous = current;
+      }
+      return Math.max(0, Math.round((1 - previous[b.length] / Math.max(a.length, b.length)) * 100));
+    }
+
+    function evaluateSpeechMatch(spokenText, expectedText, awardXp = true, awardKey = '') {
+      const cleanSpoken = normalizeChineseForComparison(spokenText);
+      const cleanExpected = normalizeChineseForComparison(expectedText);
       if (!cleanSpoken) {
         return { score: 0, feedback: 'Chưa nhận diện được âm thanh. Hãy thử nói rõ ràng hơn.' };
       }
+      if (!cleanExpected) {
+        return { score: 0, feedback: 'Chưa có câu mẫu để đối chiếu.' };
+      }
 
-      const expectedChars = [...cleanExpected];
-      let matched = 0;
-      expectedChars.forEach(ch => {
-        if (cleanSpoken.includes(ch)) matched++;
-      });
-
-      const score = expectedChars.length > 0 ? Math.round((matched / expectedChars.length) * 100) : 0;
+      const score = calculateEditSimilarity(cleanSpoken, cleanExpected);
       let feedback = '';
       if (score >= 85) {
-        feedback = 'Phát âm rất chuẩn và rõ ràng! Tiếp tục giữ nhịp nhé.';
-        if (awardXp) {
+        feedback = 'Kết quả nhận diện khá sát câu mẫu. Hãy tiếp tục chú ý thanh điệu và ngữ điệu.';
+        const key = awardKey || `${state.currentLessonId}:${state.speakIndex}`;
+        if (awardXp && !state.speechXpAwards.includes(key)) {
+          state.speechXpAwards.push(key);
           state.xp += 15;
           saveState();
           updateHeaderStats();
+          feedback += ' (+15 XP lần đầu)';
+        } else if (awardXp) {
+          feedback += ' (Đã nhận XP cho câu này)';
         }
       } else if (score >= 50) {
-        feedback = 'Khá tốt! Hãy chú ý thanh điệu và đọc chậm rãi từng âm tiết.';
+        feedback = 'Khá tốt! Hãy chú ý thứ tự âm tiết, âm đầu và thanh điệu.';
       } else {
-        feedback = 'Hãy nghe lại mẫu vài lần rồi thử lại, chú ý âm đầu và thanh điệu.';
+        feedback = 'Độ khớp còn thấp. Hãy nghe lại mẫu rồi thử nói chậm từng âm tiết.';
       }
-
       return { score, feedback };
     }
 
@@ -1723,7 +1881,7 @@
       const lesson = getCurrentLesson();
       const phrases = getSpeakPhrases(lesson);
       const target = phrases[state.speakIndex];
-      const { score, feedback } = evaluateSpeechMatch(spokenText, target.hanzi, awardXp);
+      const { score, feedback } = evaluateSpeechMatch(spokenText, target.hanzi, awardXp, `${lesson.id}:speak:${state.speakIndex}`);
 
       const box = document.getElementById('speechResultBox');
       const badge = document.getElementById('speechScoreBadge');
@@ -1798,16 +1956,27 @@
 
       recognition.onresult = (event) => {
         const spoken = event.results[0][0].transcript;
-        const { score, feedback } = evaluateSpeechMatch(spoken, sc.answerHanzi, true);
+        const { score, feedback } = evaluateSpeechMatch(spoken, sc.answerHanzi, true, `${lesson.id}:roleplay:${state.roleplayIndex}`);
         const box = document.getElementById('roleplayResultBox');
         box.classList.remove('hidden');
-        box.innerHTML = `
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-bold text-slate-800 dark:text-white">Phản xạ của bạn: <span class="font-han text-rose-600 dark:text-rose-400">${spoken}</span></span>
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${score >= 70 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">Khớp ${score}%</span>
-          </div>
-          <p class="text-xs text-slate-600 dark:text-slate-300">${feedback}</p>
-        `;
+        box.replaceChildren();
+        const resultHeader = document.createElement('div');
+        resultHeader.className = 'flex items-center justify-between gap-2 mb-1';
+        const spokenLabel = document.createElement('span');
+        spokenLabel.className = 'font-bold text-slate-800 dark:text-white';
+        spokenLabel.append(document.createTextNode('Phản xạ của bạn: '));
+        const spokenValue = document.createElement('span');
+        spokenValue.className = 'font-han text-rose-600 dark:text-rose-400';
+        spokenValue.textContent = spoken;
+        spokenLabel.append(spokenValue);
+        const scoreBadge = document.createElement('span');
+        scoreBadge.className = `px-2.5 py-0.5 rounded-full text-xs font-extrabold ${score >= 70 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`;
+        scoreBadge.textContent = `Khớp ${score}%`;
+        resultHeader.append(spokenLabel, scoreBadge);
+        const feedbackText = document.createElement('p');
+        feedbackText.className = 'text-xs text-slate-600 dark:text-slate-300';
+        feedbackText.textContent = feedback;
+        box.append(resultHeader, feedbackText);
       };
 
       recognition.onerror = () => showToast('Không thể thu âm hoặc chưa cấp quyền micro.', 'warn');
@@ -1839,7 +2008,7 @@
                 🔊
               </button>
             </div>
-            <div class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mt-1.5">${v.meaning}</div>
+            <div class="vi-text text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 mt-1.5">${v.meaning}</div>
           </div>
 
           <div class="pt-2.5 border-t border-slate-200/70 dark:border-slate-700/70 text-xs space-y-0.5">
@@ -1853,10 +2022,33 @@
           </button>
         </div>
       `).join('');
-      // Bài đọc hiểu
+
+      vocabGrid.querySelectorAll('.vocab-audio-btn').forEach(btn => {
+        btn.addEventListener('click', () => speakChinese(decodeURIComponent(btn.dataset.vocabSpeak)));
+      });
+
+      vocabGrid.querySelectorAll('.practice-char-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedWritingChar = btn.dataset.practiceChar;
+          saveState();
+          switchSkillTab('write');
+          renderWritingTab(getCurrentLesson());
+          applyLanguageVisibility();
+        });
+      });
+
+      const grammarList = document.getElementById('grammarList');
+      grammarList.innerHTML = lesson.grammar.map(g => `
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
+          <div class="font-bold text-xs sm:text-sm text-rose-700 dark:text-rose-400">${g.title}</div>
+          <div class="font-mono text-xs bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">${g.formula}</div>
+          <p class="vi-text text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${g.explanation}</p>
+          <p class="text-xs font-medium text-emerald-700 dark:text-emerald-400">Ví dụ: ${g.example}</p>
+        </div>
+      `).join('');
+
       renderReadingPassage(lesson);
 
-      // Phân tích Hán tự: cấu tạo bộ thủ & mẹo nhớ ngắn gọn
       const analysisEl = document.getElementById('hanziAnalysisList');
       if (analysisEl) {
         analysisEl.innerHTML = lesson.vocab.map(v => `
@@ -1866,7 +2058,7 @@
             </button>
             <div class="min-w-0 space-y-1">
               <div class="flex flex-wrap items-baseline gap-1.5">
-                <span class="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">${v.meaning}</span>
+                <span class="vi-text font-bold text-xs sm:text-sm text-slate-900 dark:text-white">${v.meaning}</span>
                 <span class="pinyin-text text-xs font-semibold text-rose-600 dark:text-rose-400">(${v.pinyin})</span>
               </div>
               <div class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">
@@ -2039,6 +2231,7 @@
           saveState();
           clearCanvasStrokes();
           renderWritingTab(getCurrentLesson());
+          applyLanguageVisibility();
         });
       });
 
@@ -2068,11 +2261,85 @@
       document.getElementById('sentenceFeedbackBox').classList.add('hidden');
     }
 
+    // --- 5. FLASHCARD HSK ---
+    let flashcardDeck = [];
+
+    function buildFlashcardDeck(lesson) {
+      if (state.fcSource === 'review') {
+        const rev = (lesson.reviewedVocab && lesson.reviewedVocab.length > 0)
+          ? lesson.reviewedVocab
+          : CURRICULUM.flatMap(l => l.vocab).slice(0, 6);
+        return rev;
+      }
+      return lesson.vocab;
+    }
+
+    function renderFlashcardTab(lesson) {
+      document.querySelectorAll('.fc-source-btn').forEach(btn => {
+        const active = btn.dataset.fcSource === state.fcSource;
+        btn.className = active
+          ? 'fc-source-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white transition'
+          : 'fc-source-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+      });
+
+      flashcardDeck = buildFlashcardDeck(lesson);
+      if (state.fcIndex >= flashcardDeck.length) state.fcIndex = 0;
+      const card = flashcardDeck[state.fcIndex] || lesson.vocab[0];
+
+      document.getElementById('fcCounter').textContent = `${state.fcIndex + 1} / ${flashcardDeck.length}`;
+      document.getElementById('fcMasteredCount').textContent = state.masteredWords.length;
+      document.getElementById('fcLevelTag').textContent = lesson.level;
+
+      document.getElementById('fcFrontHanzi').textContent = card.hanzi;
+      document.getElementById('fcFrontPinyin').textContent = card.pinyin;
+
+      document.getElementById('fcBackHanzi').textContent = card.hanzi;
+      document.getElementById('fcBackPinyin').textContent = card.pinyin;
+      document.getElementById('fcBackMeaning').textContent = card.meaning;
+      document.getElementById('fcBackComponents').textContent = card.components || '—';
+      document.getElementById('fcBackMnemonic').textContent = card.mnemonic ? `“${card.mnemonic}”` : '';
+      document.getElementById('fcBackExampleHan').textContent = card.exampleHan || '';
+      document.getElementById('fcBackExampleVi').textContent = card.exampleVi || '';
+
+      const inner = document.getElementById('flashcardInner');
+      if (inner) {
+        inner.classList.toggle('is-flipped', Boolean(state.fcFlipped));
+      }
+    }
+
     /**
      * =========================================================================
      * ĐĂNG KÝ SỰ KIỆN TƯƠNG TÁC
      * =========================================================================
      */
+    // Điều hướng lõi được đăng ký riêng, sớm và theo event delegation để các tab/menu
+    // vẫn hoạt động kể cả khi một thành phần phụ khác gặp lỗi khởi tạo.
+    function bindCoreNavigation() {
+      if (window.__hanCoreNavigationBound) return;
+      window.__hanCoreNavigationBound = true;
+      document.addEventListener('click', (event) => {
+        const tab = event.target.closest('.skill-tab');
+        if (tab && tab.dataset.skill) {
+          event.preventDefault();
+          switchSkillTab(tab.dataset.skill);
+          return;
+        }
+        if (event.target.closest('#mobileMenuBtn')) {
+          const sidebar = document.getElementById('curriculumSidebar');
+          const backdrop = document.getElementById('sidebarBackdrop');
+          if (sidebar) { sidebar.classList.remove('-translate-x-full'); sidebar.classList.add('translate-x-0'); sidebar.style.transform = 'translateX(0)'; }
+          if (backdrop) { backdrop.hidden = false; backdrop.classList.remove('hidden'); }
+          return;
+        }
+        if (event.target.closest('#closeSidebarBtn') || event.target.closest('#sidebarBackdrop')) {
+          const sidebar = document.getElementById('curriculumSidebar');
+          const backdrop = document.getElementById('sidebarBackdrop');
+          if (sidebar) { sidebar.classList.add('-translate-x-full'); sidebar.classList.remove('translate-x-0'); sidebar.style.transform = ''; }
+          if (backdrop) { backdrop.hidden = true; backdrop.classList.add('hidden'); }
+        }
+      });
+    }
+
     function bindEvents() {
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         state.darkMode = !state.darkMode;
@@ -2090,13 +2357,87 @@
       document.getElementById('togglePinyinGlobalBtn').addEventListener('click', () => {
         state.showPinyin = !state.showPinyin;
         saveState();
-        applyPinyinVisibility();
+        applyLanguageVisibility();
       });
 
       document.getElementById('toggleVietnameseGlobalBtn').addEventListener('click', () => {
         state.showVietnamese = !state.showVietnamese;
         saveState();
-        applyPinyinVisibility();
+        applyLanguageVisibility();
+      });
+
+      document.getElementById('markCompleteBtn').addEventListener('click', () => {
+        const lesson = getCurrentLesson();
+        if (!state.completedLessons.includes(lesson.id)) {
+          state.completedLessons.push(lesson.id);
+          state.xp += 50;
+          saveState();
+          updateHeaderStats();
+          renderLessonSidebar();
+          showToast(`Chúc mừng! Bạn đã hoàn thành ${lesson.title} (+50 XP)`, 'success');
+        } else {
+          showToast('Bạn đã hoàn thành bài học này rồi!', 'info');
+        }
+      });
+
+      document.querySelectorAll('.level-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.levelFilter = btn.dataset.level;
+          state.hskSpecificFilter = 'ALL';
+          saveState();
+          renderLessonSidebar();
+        });
+      });
+
+      document.querySelectorAll('.hsk-spec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.hskSpecificFilter = btn.dataset.hsk;
+          if (btn.dataset.hsk === 'HSK 1' || btn.dataset.hsk === 'HSK 2') {
+            state.levelFilter = 'HSK1-2';
+          } else if (['HSK 3', 'HSK 4', 'HSK 5', 'HSK 6'].includes(btn.dataset.hsk)) {
+            state.levelFilter = 'HSK3-6';
+          } else {
+            state.levelFilter = 'ALL';
+          }
+          saveState();
+          renderLessonSidebar();
+        });
+      });
+
+      document.getElementById('resetLessonFiltersBtn').addEventListener('click', () => {
+        state.levelFilter = 'ALL';
+        state.hskSpecificFilter = 'ALL';
+        state.searchQuery = '';
+        const searchInput = document.getElementById('lessonSearchInput');
+        if (searchInput) searchInput.value = '';
+        saveState();
+        renderLessonSidebar();
+      });
+
+      document.getElementById('lessonSearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderLessonSidebar();
+      });
+
+      const sidebar = document.getElementById('curriculumSidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const openSidebar = () => {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      };
+      const closeMobileSidebar = () => {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      };
+      window.closeMobileSidebar = closeMobileSidebar;
+
+
+      // Nghe
+      document.getElementById('toggleBlindListenBtn').addEventListener('click', () => {
+        state.blindListening = !state.blindListening;
+        saveState();
+        renderListeningTab(getCurrentLesson());
+        applyLanguageVisibility();
       });
       document.getElementById('playAllDialogueBtn').addEventListener('click', () => {
         playDialogueSequence(getCurrentLesson().dialogues, true);
@@ -2127,14 +2468,14 @@
         state.speakIndex = (state.speakIndex - 1 + phrases.length) % phrases.length;
         saveState();
         renderSpeakingTab(getCurrentLesson());
-        applyPinyinVisibility();
+        applyLanguageVisibility();
       });
       document.getElementById('nextSpeakPhraseBtn').addEventListener('click', () => {
         const phrases = getSpeakPhrases(getCurrentLesson());
         state.speakIndex = (state.speakIndex + 1) % phrases.length;
         saveState();
         renderSpeakingTab(getCurrentLesson());
-        applyPinyinVisibility();
+        applyLanguageVisibility();
       });
       document.getElementById('manualSpeakCheckBtn').addEventListener('click', () => {
         const val = document.getElementById('manualSpeakCheckInput').value.trim();
@@ -2150,7 +2491,7 @@
         state.roleplayIndex = (state.roleplayIndex - 1 + list.length) % list.length;
         saveState();
         renderRoleplayScenario(getCurrentLesson());
-        applyPinyinVisibility();
+        applyLanguageVisibility();
       });
       document.getElementById('nextRoleplayBtn').addEventListener('click', () => {
         const list = getCurrentLesson().roleplayScenarios || [];
@@ -2158,7 +2499,7 @@
         state.roleplayIndex = (state.roleplayIndex + 1) % list.length;
         saveState();
         renderRoleplayScenario(getCurrentLesson());
-        applyPinyinVisibility();
+        applyLanguageVisibility();
       });
       document.getElementById('playRoleplayPromptBtn').addEventListener('click', () => {
         const sc = (getCurrentLesson().roleplayScenarios || [])[state.roleplayIndex];
@@ -2180,7 +2521,7 @@
         state.showTranslation = !state.showTranslation;
         saveState();
         renderReadingPassage(getCurrentLesson());
-        applyPinyinVisibility();
+        applyLanguageVisibility();
       });
 
       // Viết
@@ -2189,7 +2530,7 @@
         state.showWatermark = !state.showWatermark;
         saveState();
         renderWritingTab(getCurrentLesson());
-        applyPinyinVisibility();
+        applyLanguageVisibility();
       });
       document.getElementById('speakWritingCharBtn').addEventListener('click', () => {
         speakChinese(state.selectedWritingChar || '你');
@@ -2211,16 +2552,6 @@
         renderWritingPrompt(getCurrentLesson());
       });
 
-      // Lưu các câu đã nhận XP để tải lại trang không thể nhận XP lần nữa.
-      const writingXpStorageKey = 'chineseWritingXpClaims_v1';
-      let checkedPromptIndices = new Set();
-      try {
-        const savedClaims = JSON.parse(localStorage.getItem(writingXpStorageKey) || '[]');
-        if (Array.isArray(savedClaims)) checkedPromptIndices = new Set(savedClaims);
-      } catch (error) {
-        console.warn('Không đọc được lịch sử XP luyện viết:', error);
-      }
-
       document.getElementById('checkSentenceBtn').addEventListener('click', () => {
         const inputVal = document.getElementById('userSentenceInput').value.trim();
         const lesson = getCurrentLesson();
@@ -2234,22 +2565,16 @@
           return;
         }
 
-        const normInput = inputVal.toLowerCase().replace(/[\s，。！？、？：；.,!?]/g, '');
-        const normHan = prompt.answerHan.replace(/[\s，。！？、？：；.,!?]/g, '');
-        const normPinyin = prompt.answerPinyin.toLowerCase().replace(/[\s，。！？、？：；.,!?]/g, '');
+        const normalizeWriting = value => String(value || '').normalize('NFKC').toLowerCase().replace(/[\s，。！？、？：；.,!?]/g, '');
+        const normInput = normalizeWriting(inputVal);
+        const normHan = normalizeWriting(prompt.answerHan);
+        const normPinyin = normalizeWriting(prompt.answerPinyin);
         const key = `${lesson.id}:${state.writingPromptIndex}`;
 
-        // Chỉ chấp nhận đáp án khớp toàn bộ chữ Hán hoặc Pinyin; không tính
-        // câu bất kỳ chỉ vì người học nhập đủ số ký tự.
         if (normInput === normHan || normInput === normPinyin) {
-          const firstTime = !checkedPromptIndices.has(key);
+          const firstTime = !state.writingXpAwards.includes(key);
           if (firstTime) {
-            checkedPromptIndices.add(key);
-            try {
-              localStorage.setItem(writingXpStorageKey, JSON.stringify([...checkedPromptIndices]));
-            } catch (error) {
-              console.warn('Không lưu được lịch sử XP luyện viết:', error);
-            }
+            state.writingXpAwards.push(key);
             state.xp += 15;
             saveState();
             updateHeaderStats();
@@ -2271,6 +2596,96 @@
         fb.innerHTML = `<div class="font-bold">Đáp án tham khảo:</div><div class="font-han text-base font-bold mt-1">${prompt.answerHan}</div><div class="text-xs text-slate-500 dark:text-slate-400">${prompt.answerPinyin}</div>`;
         speakChinese(prompt.answerHan);
       });
+
+      // Flashcard
+      document.querySelectorAll('.fc-source-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.fcSource = btn.dataset.fcSource;
+          state.fcIndex = 0;
+          state.fcFlipped = false;
+          saveState();
+          renderFlashcardTab(getCurrentLesson());
+          applyLanguageVisibility();
+        });
+      });
+
+      document.getElementById('flashcardInner').addEventListener('click', () => {
+        state.fcFlipped = !state.fcFlipped;
+        saveState();
+        document.getElementById('flashcardInner').classList.toggle('is-flipped', state.fcFlipped);
+      });
+
+      document.getElementById('fcPrevBtn').addEventListener('click', () => {
+        const deck = buildFlashcardDeck(getCurrentLesson());
+        if (!deck.length) return;
+        state.fcIndex = (state.fcIndex - 1 + deck.length) % deck.length;
+        state.fcFlipped = false;
+        saveState();
+        renderFlashcardTab(getCurrentLesson());
+        applyLanguageVisibility();
+      });
+
+      document.getElementById('fcNextBtn').addEventListener('click', () => {
+        const deck = buildFlashcardDeck(getCurrentLesson());
+        if (!deck.length) return;
+        state.fcIndex = (state.fcIndex + 1) % deck.length;
+        state.fcFlipped = false;
+        saveState();
+        renderFlashcardTab(getCurrentLesson());
+        applyLanguageVisibility();
+      });
+
+      document.getElementById('fcSpeakBtn').addEventListener('click', () => {
+        const deck = buildFlashcardDeck(getCurrentLesson());
+        const card = deck[state.fcIndex];
+        if (card) speakChinese(card.hanzi);
+      });
+
+      document.getElementById('shuffleFlashcardBtn').addEventListener('click', () => {
+        const deck = buildFlashcardDeck(getCurrentLesson());
+        if (deck.length > 1) {
+          state.fcIndex = Math.floor(Math.random() * deck.length);
+          state.fcFlipped = false;
+          saveState();
+          renderFlashcardTab(getCurrentLesson());
+          applyLanguageVisibility();
+          showToast('Đã chuyển sang thẻ ngẫu nhiên.', 'info');
+        }
+      });
+
+      document.getElementById('fcNeedReviewBtn').addEventListener('click', () => {
+        const deck = buildFlashcardDeck(getCurrentLesson());
+        const card = deck[state.fcIndex];
+        if (card) {
+          state.masteredWords = state.masteredWords.filter(w => w !== card.hanzi);
+          state.fcIndex = (state.fcIndex + 1) % deck.length;
+          state.fcFlipped = false;
+          saveState();
+          renderFlashcardTab(getCurrentLesson());
+          applyLanguageVisibility();
+          showToast(`Đã đưa "${card.hanzi}" vào danh sách cần ôn lại.`, 'warn');
+        }
+      });
+
+      document.getElementById('fcMarkMasteredBtn').addEventListener('click', () => {
+        const deck = buildFlashcardDeck(getCurrentLesson());
+        const card = deck[state.fcIndex];
+        if (card) {
+          if (!state.masteredWords.includes(card.hanzi)) {
+            state.masteredWords.push(card.hanzi);
+            state.xp += 10;
+            showToast(`Đã thuộc "${card.hanzi}" (+10 XP)`, 'success');
+          } else {
+            showToast(`"${card.hanzi}" đã nằm trong danh sách thuộc từ.`, 'info');
+          }
+          state.fcIndex = (state.fcIndex + 1) % deck.length;
+          state.fcFlipped = false;
+          saveState();
+          updateHeaderStats();
+          renderFlashcardTab(getCurrentLesson());
+          applyLanguageVisibility();
+        }
+      });
     }
 
     /**
@@ -2279,6 +2694,7 @@
      * =========================================================================
      */
     window.addEventListener('DOMContentLoaded', () => {
+      bindCoreNavigation();
       try {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.getVoices();
@@ -2290,7 +2706,8 @@
         renderCurrentLesson();
         switchSkillTab(state.currentSkill || 'listen');
       } catch (err) {
-        showToast('Có lỗi khi khởi tạo giao diện, vui lòng tải lại trang.', 'warn');
+        console.error('Lỗi khởi tạo Hán Ngữ Toàn Diện:', err);
+        showToast('Một phần ứng dụng chưa khởi tạo được. Các tab chính vẫn có thể chuyển; hãy tải lại trang nếu nội dung chưa hiện.', 'warn');
       }
     });
   </script>
