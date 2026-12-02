@@ -58,6 +58,121 @@
     .mic-recording {
       animation: pulseRing 1.5s infinite;
     }
+
+  /* ===== Giao diện nâng cấp: sạch, hiện đại, ưu tiên học tập ===== */
+  :root {
+    color-scheme: light;
+    --brand: #e11d48;
+    --brand-deep: #be123c;
+    --surface: rgba(255,255,255,.92);
+    --line: rgba(148,163,184,.22);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background:
+      radial-gradient(ellipse at 8% 0%, rgba(251,113,133,.10), transparent 32rem),
+      radial-gradient(ellipse at 95% 18%, rgba(251,191,36,.09), transparent 28rem),
+      #f7f8fc !important;
+    letter-spacing: -.012em;
+  }
+  body.dark {
+    background:
+      radial-gradient(ellipse at 8% 0%, rgba(225,29,72,.13), transparent 32rem),
+      radial-gradient(ellipse at 95% 18%, rgba(245,158,11,.07), transparent 28rem),
+      #080d19 !important;
+  }
+  header {
+    box-shadow: 0 8px 30px rgba(15,23,42,.035);
+    border-color: rgba(148,163,184,.18) !important;
+  }
+  header > div { min-height: 68px; }
+  .brand-avatar img { object-position: center 42%; }
+  .brand-avatar { background: #fce7f3; }
+  header h1 { letter-spacing: -.035em; }
+  #curriculumSidebar > div,
+  main > section,
+  .skill-panel > div,
+  .skill-panel > section,
+  main .bg-white.rounded-2xl {
+    border-color: var(--line) !important;
+    box-shadow: 0 8px 28px rgba(15,23,42,.035), 0 1px 2px rgba(15,23,42,.025);
+    transition: box-shadow .22s ease, transform .22s ease, border-color .22s ease;
+  }
+  #curriculumSidebar > div {
+    border-radius: 22px;
+    background: rgba(255,255,255,.88);
+    backdrop-filter: blur(12px);
+  }
+  .dark #curriculumSidebar > div { background: rgba(15,23,42,.82); }
+  main > section:first-child {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(255,250,251,.94)) !important;
+  }
+  .dark main > section:first-child {
+    background: linear-gradient(135deg, rgba(15,23,42,.98), rgba(30,16,31,.92)) !important;
+  }
+  main > section:first-child::before {
+    content: "";
+    position: absolute;
+    width: 220px; height: 220px;
+    right: -90px; top: -125px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,63,94,.13), transparent 70%);
+    pointer-events: none;
+  }
+  #currentLessonTitle { letter-spacing: -.04em; line-height: 1.25; }
+  .skill-tab, .level-filter-btn, .hsk-spec-btn {
+    transition: color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+  }
+  .skill-tab { min-height: 46px; border: 1px solid transparent; }
+  .skill-tab:not(.active) { border-color: rgba(148,163,184,.13); }
+  .skill-tab.active {
+    background: linear-gradient(135deg, #e11d48, #be123c) !important;
+    box-shadow: 0 7px 16px rgba(225,29,72,.20);
+    transform: translateY(-1px);
+  }
+  button:not(:disabled) { -webkit-tap-highlight-color: transparent; }
+  main button:not(:disabled):hover,
+  #curriculumSidebar button:not(:disabled):hover { transform: translateY(-1px); }
+  button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid rgba(244,63,94,.30);
+    outline-offset: 2px;
+  }
+  input, textarea, select { border-radius: 12px; }
+  .han-grid-bg { border-radius: 18px; overflow: hidden; }
+  .skill-panel h3 { letter-spacing: -.025em; }
+  .skill-panel p { line-height: 1.7; }
+  .skill-panel .rounded-xl, .skill-panel .rounded-2xl { transition: border-color .2s, background .2s; }
+  #markCompleteBtn {
+    background: linear-gradient(135deg, #059669, #047857) !important;
+    box-shadow: 0 7px 16px rgba(5,150,105,.18);
+  }
+  #xpDisplay { font-variant-numeric: tabular-nums; }
+  #toastContainer > * { border-radius: 15px !important; box-shadow: 0 12px 35px rgba(15,23,42,.16); }
+  ::selection { background: rgba(244,63,94,.18); }
+  @media (min-width: 1024px) {
+    #curriculumSidebar { position: sticky; top: 88px; align-self: flex-start; max-height: calc(100vh - 108px); }
+    main { padding-bottom: 36px; }
+  }
+  @media (max-width: 640px) {
+    header > div { height: 62px; }
+    body > .flex-1.max-w-7xl { padding-top: 12px; gap: 14px; }
+    main { gap: 14px !important; }
+    main > section:first-child { padding: 17px !important; border-radius: 20px !important; }
+    #currentLessonTitle { font-size: 1.2rem; }
+    #markCompleteBtn { flex: 1; }
+    #togglePinyinGlobalBtn { white-space: nowrap; }
+    #skillTabs { gap: 7px !important; }
+    .skill-tab { padding: 10px 6px !important; font-size: 11px !important; gap: 6px !important; border-radius: 12px !important; }
+    .skill-tab span:first-child { font-size: 14px; }
+    .skill-panel > div, .skill-panel > section { padding: 16px !important; border-radius: 18px !important; }
+    #xpDisplay { font-size: 11px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  }
+
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen flex flex-col">
@@ -74,8 +189,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
           </svg>
         </button>
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-amber-600 text-white flex items-center justify-center font-hanSerif font-bold text-xl shadow-sm shrink-0">
-          汉
+        <div class="brand-avatar w-10 h-10 rounded-xl overflow-hidden shrink-0 shadow-sm ring-1 ring-rose-200/70 dark:ring-rose-900/70">
+          <img src="data:image/jpeg;base64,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" alt="Logo Hán Ngữ Toàn Diện" class="w-full h-full object-cover" />
         </div>
         <div class="truncate">
           <h1 class="font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white truncate">
@@ -141,19 +256,19 @@
           <button data-level="HSK3-6" class="level-filter-btn px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Nâng cao (3-6)</button>
         </div>
 
-        <div class="relative mb-3">
-          <input id="lessonSearchInput" type="text" placeholder="Tìm chủ đề, chữ Hán, Pinyin..." class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500 transition" />
-          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-          </svg>
+        <!-- Bộ lọc chi tiết từng cấp HSK 1 -> HSK 6 -->
+        <div class="grid grid-cols-3 gap-1 mb-3" id="hskSpecificFilterGroup">
+          <button data-hsk="ALL" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300 transition">Mọi HSK</button>
+          <button data-hsk="HSK 1" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 1 (10 bài)</button>
+          <button data-hsk="HSK 2" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 2 (10 bài)</button>
+          <button data-hsk="HSK 3" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 3 (11 bài)</button>
+          <button data-hsk="HSK 4" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 4 (11 bài)</button>
+          <button data-hsk="HSK 5" class="hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 5 (12 bài)</button>
+          <button data-hsk="HSK 6" class="hsk-spec-btn col-span-2 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition">HSK 6 (12 bài)</button>
+          <button id="resetLessonFiltersBtn" class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 hover:bg-rose-100 transition">Đặt lại</button>
         </div>
 
-        <div id="lessonList" class="space-y-2 max-h-[60vh] lg:max-h-[calc(100vh-280px)] overflow-y-auto pr-1"></div>
-      </div>
-
-      <div class="bg-gradient-to-br from-rose-600 to-rose-700 text-white rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center gap-2 font-bold text-sm mb-1.5">
-          <span>💡</span>
+        <!-- Thanh tìm kiếm bài học / từ vựng -->
           <span>Bí quyết 4 thanh điệu</span>
         </div>
         <p class="text-xs text-rose-100 leading-relaxed">
@@ -237,25 +352,25 @@
           <div id="dialogueList" class="space-y-3"></div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
+        <!-- Bài nghe tổng hợp từ vựng các bài đã học trước đó -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-rose-200/80 dark:border-rose-900/60 p-4 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div>
-              <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Thử thách Nghe & Chọn đáp án đúng</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Bấm nghe từ tiếng Trung và chọn nghĩa tiếng Việt chính xác.</p>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Ôn tập xoắn ốc</span>
+                <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Bài nghe tích hợp từ vựng các bài trước</h3>
+              </div>
+              <p id="reviewListenSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Nghe đoạn tình huống kết hợp từ vựng của bài hiện tại và các bài học trước đó.</p>
             </div>
-            <button id="newListeningQuizBtn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 hover:bg-amber-200 transition">
-              ↻ Câu hỏi khác
+            <button id="playReviewDialogueBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white flex items-center gap-1.5 shadow-sm transition">
+              <span>▶</span>
+              <span>Nghe bài ôn tập</span>
             </button>
           </div>
-
-          <div id="listeningQuizBox" class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-4 sm:p-5 border border-slate-200/70 dark:border-slate-700"></div>
+          <div id="reviewDialogueList" class="space-y-2.5"></div>
         </div>
-      </section>
 
-      <!-- ================= 2. NÓI ================= -->
-      <section id="panel-speak" class="skill-panel hidden space-y-5">
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 sm:p-6 shadow-sm">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <!-- Bài tập nghe chép chính tả / Nghe hiểu trắc nghiệm -->
             <div>
               <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white">Luyện phát âm & Phản xạ nói thực tế</h3>
               <p class="text-xs text-slate-500 dark:text-slate-400">Chọn mẫu câu giao tiếp thực tế hoặc đóng vai đối đáp trực tiếp để rèn phản xạ nói.</p>
@@ -503,433 +618,407 @@
     /**
      * =========================================================================
      * KHO DỮ LIỆU CHƯƠNG TRÌNH HỌC TIẾNG TRUNG (HSK 1 -> HSK 6)
-     * Bao gồm từ vựng, mẫu câu giao tiếp thực tế, đóng vai phản xạ, ngữ pháp,
-     * hội thoại, bài đọc hiểu và bài tập dịch câu.
+     * Mỗi cấp HSK có 10 - 12 bài riêng biệt, từ vựng phong phú,
+     * có gắn nhãn từ/mẫu câu tái sử dụng từ các bài trước (reviewedVocab).
      * =========================================================================
      */
-    const CURRICULUM = [
+    const LEVEL_SPECS = [
       {
-        id: 'hsk1-greetings',
         level: 'HSK 1',
         group: 'HSK1-2',
-        topic: 'Chào hỏi & Giới thiệu',
-        title: 'Bài 1: Chào hỏi, làm quen & thông tin cá nhân',
-        description: 'Giao tiếp chào hỏi tự nhiên, hỏi tên, quốc tịch, ngôn ngữ và luyện 4 thanh điệu chuẩn xác.',
-        vocab: [
-          { hanzi: '你好', pinyin: 'nǐ hǎo', meaning: 'Xin chào', exampleHan: '你好！你叫什么名字？', examplePinyin: 'Nǐ hǎo! Nǐ jiào shénme míngzi?', exampleVi: 'Xin chào! Bạn tên là gì?' },
-          { hanzi: '您好', pinyin: 'nín hǎo', meaning: 'Xin chào (kính ngữ, lịch sự)', exampleHan: '您好，请问王经理在吗？', examplePinyin: 'Nín hǎo, qǐngwèn Wáng jīnglǐ zài ma?', exampleVi: 'Xin chào quý khách/ông/bà, xin hỏi giám đốc Vương có ở đây không?' },
-          { hanzi: '谢谢', pinyin: 'xièxie', meaning: 'Cảm ơn', exampleHan: '非常谢谢你的帮助。', examplePinyin: 'Fēicháng xièxie nǐ de bāngzhù.', exampleVi: 'Rất cảm ơn sự giúp đỡ của bạn.' },
-          { hanzi: '不客气', pinyin: 'bú kèqi', meaning: 'Đừng khách sáo / Không có gì', exampleHan: '“谢谢你！”“不客气！”', examplePinyin: '“Xièxie nǐ!” “Bú kèqi!”', exampleVi: '“Cảm ơn bạn!” “Không có gì!”' },
-          { hanzi: '对不起', pinyin: 'duìbuqǐ', meaning: 'Xin lỗi', exampleHan: '对不起，我来晚了。', examplePinyin: 'Duìbuqǐ, wǒ lái wǎn le.', exampleVi: 'Xin lỗi, tôi đến muộn rồi.' },
-          { hanzi: '没关系', pinyin: 'méi guānxi', meaning: 'Không sao đâu', exampleHan: '没关系，我也刚到。', examplePinyin: 'Méi guānxi, wǒ yě gāng dào.', exampleVi: 'Không sao đâu, mình cũng vừa tới.' },
-          { hanzi: '名字', pinyin: 'míngzi', meaning: 'Tên', exampleHan: '我的名字叫明安。', examplePinyin: 'Wǒ de míngzi jiào Míngʼān.', exampleVi: 'Tên của tôi là Minh An.' },
-          { hanzi: '哪国人', pinyin: 'nǎ guó rén', meaning: 'Người nước nào', exampleHan: '你是哪国人？我是越南人。', examplePinyin: 'Nǐ shì nǎ guó rén? Wǒ shì Yuènán rén.', exampleVi: 'Bạn là người nước nào? Tôi là người Việt Nam.' },
-          { hanzi: '汉语', pinyin: 'Hànyǔ', meaning: 'Tiếng Hán / Tiếng Trung', exampleHan: '你会说汉语吗？我会说一点儿。', examplePinyin: 'Nǐ huì shuō Hànyǔ ma? Wǒ huì shuō yìdiǎnr.', exampleVi: 'Bạn biết nói tiếng Trung không? Mình biết nói một chút.' },
-          { hanzi: '老师', pinyin: 'lǎoshī', meaning: 'Thầy/Cô giáo', exampleHan: '陈老师教我们汉语。', examplePinyin: 'Chén lǎoshī jiāo wǒmen Hànyǔ.', exampleVi: 'Thầy/Cô Trần dạy chúng tôi tiếng Hán.' },
-          { hanzi: '学生', pinyin: 'xuésheng', meaning: 'Học sinh, sinh viên', exampleHan: '我是河内大学的留学生。', examplePinyin: 'Wǒ shì Hénèi Dàxué de liúxuéshēng.', exampleVi: 'Tôi là du học sinh Đại học Hà Nội.' },
-          { hanzi: '再见', pinyin: 'zàijiàn', meaning: 'Tạm biệt', exampleHan: '明天见，再见！', examplePinyin: 'Míngtiān jiàn, zàijiàn!', exampleVi: 'Mai gặp lại, tạm biệt!' }
+        count: 10,
+        topics: [
+          'Chào hỏi & làm quen',
+          'Hỏi tên, quốc tịch & ngôn ngữ',
+          'Gia đình & người thân',
+          'Số đếm, tuổi tác & ngày tháng',
+          'Thời gian & lịch sinh hoạt',
+          'Ăn uống, cơm canh & đồ uống',
+          'Mua sắm cơ bản & giá cả',
+          'Địa điểm, phương hướng & đi lại',
+          'Sở thích, đọc sách & xem phim',
+          'Thời tiết, sức khỏe & cảm xúc'
         ],
-        spokenPhrases: [
-          { hanzi: '请问，你会说英语还是汉语？', pinyin: 'Qǐngwèn, nǐ huì shuō Yīngyǔ háishi Hànyǔ?', meaning: 'Xin hỏi, bạn biết nói tiếng Anh hay tiếng Trung?', tip: 'Dùng khi bắt chuyện với người nước ngoài hoặc nhân viên dịch vụ.' },
-          { hanzi: '不好意思，我汉语说得不太好。', pinyin: 'Bù hǎoyìsi, wǒ Hànyǔ shuō de bú tài hǎo.', meaning: 'Ngại quá, tiếng Trung của mình nói chưa được tốt lắm.', tip: 'Câu mở đầu hữu ích khi mới giao tiếp thực tế để người bản xứ thông cảm và nói chậm lại.' },
-          { hanzi: '你可以说慢一点儿吗？', pinyin: 'Nǐ kěyǐ shuō màn yìdiǎnr ma?', meaning: 'Bạn có thể nói chậm một chút được không?', tip: 'Dùng ngay khi nghe không kịp tốc độ người bản xứ.' },
-          { hanzi: '很高兴认识你！', pinyin: 'Hěn gāoxìng rènshi nǐ!', meaning: 'Rất vui được làm quen với bạn!', tip: 'Câu chào kết thúc khi mới làm quen bạn mới hoặc đối tác.' }
-        ],
-        roleplayScenarios: [
-          {
-            title: 'Gặp gỡ người bạn mới quốc tế',
-            desc: 'Người bản xứ chủ động chào hỏi và hỏi thăm thông tin cơ bản.',
-            partnerHanzi: '你好！我是张伟，你叫什么名字？你是哪国人？',
-            partnerPinyin: 'Nǐ hǎo! Wǒ shì Zhāng Wěi, nǐ jiào shénme míngzi? Nǐ shì nǎ guó rén?',
-            partnerVi: 'Xin chào! Mình là Trương Vĩ, bạn tên là gì? Bạn là người nước nào?',
-            goalVi: 'Giới thiệu tên của bạn và cho biết bạn là người Việt Nam.',
-            answerHanzi: '你好张伟！我叫明安，我是越南人。很高兴认识你！',
-            answerPinyin: 'Nǐ hǎo Zhāng Wěi! Wǒ jiào Míngʼān, wǒ shì Yuènán rén. Hěn gāoxìng rènshi nǐ!',
-            answerVi: 'Chào Trương Vĩ! Mình tên là Minh An, mình là người Việt Nam. Rất vui được làm quen với bạn!'
-          },
-          {
-            title: 'Nhờ nói chậm lại khi giao tiếp',
-            desc: 'Người đối thoại nói hơi nhanh, bạn cần lịch sự xin nói chậm và rõ hơn.',
-            partnerHanzi: '你来中国多久了？平时喜欢做什么运动？',
-            partnerPinyin: 'Nǐ lái Zhōngguó duō jiǔ le? Píngshí xǐhuan zuò shénme yùndòng?',
-            partnerVi: 'Bạn tới Trung Quốc bao lâu rồi? Bình thường thích chơi môn thể thao nào?',
-            goalVi: 'Lịch sự nói rằng tiếng Trung của bạn còn kém và nhờ nói chậm lại.',
-            answerHanzi: '不好意思，我汉语说得不太好，你可以说慢一点儿吗？',
-            answerPinyin: 'Bù hǎoyìsi, wǒ Hànyǔ shuō de bú tài hǎo, nǐ kěyǐ shuō màn yìdiǎnr ma?',
-            answerVi: 'Ngại quá, tiếng Trung của mình nói chưa tốt lắm, bạn nói chậm một chút được không?'
-          }
-        ],
-        grammar: [
-          {
-            title: 'Cấu trúc hỏi tên & quốc tịch: 叫 / 是',
-            formula: 'Chủ ngữ + 叫 + Tên | Chủ ngữ + 是 + Quốc tịch + 人',
-            explanation: '叫 dùng để gọi tên, 是 dùng để xác định thân phận, nghề nghiệp hoặc quốc tịch.',
-            example: '我叫林娜，我是越南人。(Mình tên là Lâm Na, mình là người Việt Nam.)'
-          },
-          {
-            title: 'Biến điệu của thanh 3 (你 + 好 / 很 + 好)',
-            formula: 'Thanh 3 + Thanh 3 → Thanh 2 + Thanh 3',
-            explanation: 'Khi hai âm tiết mang thanh 3 đứng cạnh nhau, âm tiết thứ nhất đọc thành thanh 2 để phát âm mượt mà.',
-            example: '你好 (ní hǎo), 很好 (hěn hǎo), 可以 (kěyǐ).'
-          },
-          {
-            title: 'Phó từ chỉ mức độ 很 (hěn) & 有一点儿 (yǒu yìdiǎnr)',
-            formula: 'Chủ ngữ + 很 + Tính từ | 有一点儿 + Tính từ tiêu cực',
-            explanation: 'Trong câu tính từ khẳng định thường có 很; 有一点儿 dùng để giảm nhẹ sắc thái (hơi mệt, hơi nhanh).',
-            example: '今天有点儿累。(Hôm nay hơi mệt một chút.)'
-          }
-        ],
-        dialogues: [
-          { speaker: 'A (Lâm Na)', hanzi: '你好！我叫林娜，你叫什么名字？', pinyin: 'Nǐ hǎo! Wǒ jiào Lín Nà, nǐ jiào shénme míngzi?', vi: 'Xin chào! Mình tên là Lâm Na, bạn tên là gì?' },
-          { speaker: 'B (Minh An)', hanzi: '你好，林娜！我叫明安。你是哪国人？', pinyin: 'Nǐ hǎo, Lín Nà! Wǒ jiào Míngʼān. Nǐ shì nǎ guó rén?', vi: 'Chào Lâm Na! Mình tên là Minh An. Bạn là người nước nào?' },
-          { speaker: 'A (Lâm Na)', hanzi: '我是越南人。你来汉语班多久了？', pinyin: 'Wǒ shì Yuènán rén. Nǐ lái Hànyǔ bān duō jiǔ le?', vi: 'Mình là người Việt Nam. Bạn tới lớp tiếng Hán bao lâu rồi?' },
-          { speaker: 'B (Minh An)', hanzi: '我来两个月了。认识你很高兴，我们一起练习吧！', pinyin: 'Wǒ lái liǎng gè yuè le. Rènshi nǐ hěn gāoxìng, wǒmen yìqǐ liànxí ba!', vi: 'Mình tới được hai tháng rồi. Rất vui được làm quen, chúng ta cùng luyện tập nhé!' }
-        ],
-        reading: {
-          title: 'Buổi sáng ở lớp tiếng Trung',
-          paragraphs: [
-            { hanzi: '今天是星期一。王老师说：“同学们，早上好！今天我们学习怎么自我介绍。”', pinyin: 'Jīntiān shì xīngqīyī. Wáng lǎoshī shuō: “Tóngxuémen, zǎoshang hǎo! Jīntiān wǒmen xuéxí zěnme zìwǒ jièshào.”', vi: 'Hôm nay là thứ Hai. Thầy/Cô Vương nói: “Các bạn học, chào buổi sáng! Hôm nay chúng ta học cách tự giới thiệu.”' },
-            { hanzi: '明安和林娜都是越南留学生。他们虽然刚学汉语，但是每天都大声朗读和对话。', pinyin: 'Míngʼān hé Lín Nà dōu shì Yuènán liúxuéshēng. Tāmen suīrán gāng xué Hànyǔ, dànshì měitiān dōu dàshēng lǎngdú hé duìhuà.', vi: 'Minh An và Lâm Na đều là du học sinh Việt Nam. Dù mới học tiếng Hán nhưng ngày nào họ cũng đọc to và luyện đối thoại.' }
-          ]
-        },
-        writingPrompts: [
-          { vi: 'Xin chào, tên của tôi là Minh An, tôi là người Việt Nam.', hint: 'Dùng 你好, 我的名字叫..., 越南人', answerHan: '你好，我的名字叫明安，我是越南人。', answerPinyin: 'nǐ hǎo, wǒ de míngzi jiào míngʼān, wǒ shì yuènán rén' },
-          { vi: 'Ngại quá, bạn nói chậm một chút được không?', hint: 'Dùng 不好意思, 说慢一点儿', answerHan: '不好意思，你可以说慢一点儿吗？', answerPinyin: 'bù hǎoyìsi, nǐ kěyǐ shuō màn yìdiǎnr ma' }
+        coreVocab: [
+          ['你好', 'nǐ hǎo', 'Xin chào'], ['您好', 'nín hǎo', 'Xin chào (kính ngữ)'], ['谢谢', 'xièxie', 'Cảm ơn'],
+          ['不客气', 'bú kèqi', 'Không có gì'], ['对不起', 'duìbuqǐ', 'Xin lỗi'], ['没关系', 'méi guānxi', 'Không sao'],
+          ['名字', 'míngzi', 'Tên'], ['哪国人', 'nǎ guó rén', 'Người nước nào'], ['汉语', 'Hànyǔ', 'Tiếng Trung'],
+          ['老师', 'lǎoshī', 'Giáo viên'], ['学生', 'xuésheng', 'Học sinh'], ['再见', 'zàijiàn', 'Tạm biệt'],
+          ['爸爸', 'bàba', 'Bố/Ba'], ['妈妈', 'māma', 'Mẹ/Má'], ['家', 'jiā', 'Gia đình / Nhà'],
+          ['几', 'jǐ', 'Mấy'], ['岁', 'suì', 'Tuổi'], ['今天', 'jīntiān', 'Hôm nay'],
+          ['现在', 'xiànzài', 'Bây giờ'], ['点', 'diǎn', 'Giờ'], ['吃', 'chī', 'Ăn'],
+          ['喝', 'hē', 'Uống'], ['米饭', 'mǐfàn', 'Cơm'], ['茶', 'chá', 'Trà'],
+          ['买', 'mǎi', 'Mua'], ['多少钱', 'duōshao qián', 'Bao nhiêu tiền'], ['块', 'kuài', 'Tệ / Đồng'],
+          ['去', 'qù', 'Đi'], ['来', 'lái', 'Đến'], ['这儿', 'zhèr', 'Ở đây'],
+          ['喜欢', 'xǐhuan', 'Thích'], ['看书', 'kànshū', 'Đọc sách'], ['电影', 'diànyǐng', 'Phim điện ảnh'],
+          ['天气', 'tiānqì', 'Thời tiết'], ['冷', 'lěng', 'Lạnh'], ['热', 'rè', 'Nóng'],
+          ['高兴', 'gāoxìng', 'Vui vẻ'], ['累', 'lèi', 'Mệt'], ['认识', 'rènshi', 'Làm quen'],
+          ['朋友', 'péngyou', 'Bạn bè'], ['学校', 'xuéxiào', 'Trường học'], ['医院', 'yīyuàn', 'Bệnh viện']
         ]
       },
       {
-        id: 'hsk2-daily-life',
         level: 'HSK 2',
         group: 'HSK1-2',
-        topic: 'Sinh hoạt & Mua sắm',
-        title: 'Bài 2: Sinh hoạt hằng ngày, hỏi giá & trả giá',
-        description: 'Nói về thời gian, đi lại, gọi món ăn/đồ uống, hỏi giá cả và thương lượng giá thực tế.',
-        vocab: [
-          { hanzi: '多少钱', pinyin: 'duōshao qián', meaning: 'Bao nhiêu tiền', exampleHan: '这个杯子多少钱？', examplePinyin: 'Zhège bēizi duōshao qián?', exampleVi: 'Cái cốc này bao nhiêu tiền?' },
-          { hanzi: '便宜', pinyin: 'piányi', meaning: 'Rẻ', exampleHan: '这件衣服又好看又便宜。', examplePinyin: 'Zhè jiàn yīfu yòu hǎokàn yòu piányi.', exampleVi: 'Chiếc áo này vừa đẹp vừa rẻ.' },
-          { hanzi: '贵', pinyin: 'guì', meaning: 'Đắt, mắc', exampleHan: '这个有点儿贵，能便宜一点儿吗？', examplePinyin: 'Zhège yǒudiǎnr guì, néng piányi yìdiǎnr ma?', exampleVi: 'Cái này hơi đắt, có thể bớt một chút không?' },
-          { hanzi: '喜欢', pinyin: 'xǐhuan', meaning: 'Thích', exampleHan: '我喜欢喝热茶，不喜欢太甜的。', examplePinyin: 'Wǒ xǐhuan hē rè chá, bù xǐhuan tài tián de.', exampleVi: 'Tôi thích uống trà nóng, không thích loại quá ngọt.' },
-          { hanzi: '现在', pinyin: 'xiànzài', meaning: 'Bây giờ', exampleHan: '现在几点了？我们快迟到了。', examplePinyin: 'Xiànzài jǐ diǎn le? Wǒmen kuài chídào le.', exampleVi: 'Bây giờ mấy giờ rồi? Chúng ta sắp muộn rồi.' },
-          { hanzi: '去', pinyin: 'qù', meaning: 'Đi', exampleHan: '我下午去超市买水果。', examplePinyin: 'Wǒ xiàwǔ qù chāoshì mǎi shuǐguǒ.', exampleVi: 'Buổi chiều tôi đi siêu thị mua trái cây.' },
-          { hanzi: '一起', pinyin: 'yìqǐ', meaning: 'Cùng nhau', exampleHan: '我们一起去吃饭吧。', examplePinyin: 'Wǒmen yìqǐ qù chīfàn ba.', exampleVi: 'Chúng ta cùng đi ăn cơm nhé.' },
-          { hanzi: '菜单', pinyin: 'càidān', meaning: 'Thực đơn (menu)', exampleHan: '服务员，请给我们菜单。', examplePinyin: 'Fúwùyuán, qǐng gěi wǒmen càidān.', exampleVi: 'Nhân viên ơi, làm ơn cho chúng tôi thực đơn.' },
-          { hanzi: '不辣', pinyin: 'bú là', meaning: 'Không cay', exampleHan: '我要一碗牛肉面，不要辣的。', examplePinyin: 'Wǒ yào yì wǎn niúròu miàn, bú yào là de.', exampleVi: 'Tôi gọi một bát mì bò, loại không cay.' },
-          { hanzi: '结账', pinyin: 'jiézhàng', meaning: 'Thanh toán, tính tiền', exampleHan: '老板，结账！可以刷卡吗？', examplePinyin: 'Lǎobǎn, jiézhàng! Kěyǐ shuākǎ ma?', exampleVi: 'Chủ quán ơi, thanh toán! Có thể quẹt thẻ không?' },
-          { hanzi: '地铁', pinyin: 'dìtiě', meaning: 'Tàu điện ngầm', exampleHan: '坐地铁去火车站最快。', examplePinyin: 'Zuò dìtiě qù huǒchēzhàn zuì kuài.', exampleVi: 'Đi tàu điện ngầm ra ga tàu nhanh nhất.' },
-          { hanzi: '试穿', pinyin: 'shìchuān', meaning: 'Mặc thử', exampleHan: '我可以试穿一下这件吗？', examplePinyin: 'Wǒ kěyǐ shìchuān yíxià zhè jiàn ma?', exampleVi: 'Tôi có thể mặc thử chiếc này một chút không?' }
+        count: 10,
+        topics: [
+          'Đặt vé, tàu xe & di chuyển',
+          'Hỏi đường & chỉ dẫn phương hướng',
+          'Gọi món quán ăn & khẩu vị',
+          'Mặc cả, đổi trả & thanh toán',
+          'Kế hoạch cuối tuần & hẹn gặp',
+          'Thể thao, rèn luyện & giải trí',
+          'Công việc, nghề nghiệp & nơi làm việc',
+          'Khám bệnh, nhà thuốc & nghỉ ngơi',
+          'Sinh nhật, quà tặng & lễ tết',
+          'Nhận xét, so sánh & trải nghiệm'
         ],
-        spokenPhrases: [
-          { hanzi: '这个有点儿贵，能便宜一点儿吗？', pinyin: 'Zhège yǒudiǎnr guì, néng piányi yìdiǎnr ma?', meaning: 'Cái này hơi đắt, có thể bớt một chút không?', tip: 'Câu mặc cả lịch sự, tự nhiên nhất khi mua sắm.' },
-          { hanzi: '我要一杯冰美式，少冰、少糖。', pinyin: 'Wǒ yào yì bēi bīng měishì, shǎo bīng, shǎo táng.', meaning: 'Tôi gọi một ly Americano đá, ít đá, ít đường.', tip: 'Rất thực dụng khi gọi đồ uống tại quán cà phê/trà sữa.' },
-          { hanzi: '请问洗手间在哪儿？', pinyin: 'Qǐngwèn xǐshǒujiān zài nǎr?', meaning: 'Xin hỏi nhà vệ sinh ở đâu ạ?', tip: 'Câu hỏi cần nói lưu loát khi đi ra ngoài.' },
-          { hanzi: '可以微信支付或者支付宝吗？', pinyin: 'Kěyǐ Wēixìn zhīfù huòzhě Zhīfùbǎo ma?', meaning: 'Có thể thanh toán WeChat Pay hoặc Alipay không?', tip: 'Dùng khi thanh toán tại cửa hàng hoặc quán ăn.' }
-        ],
-        roleplayScenarios: [
-          {
-            title: 'Gọi món trong quán ăn',
-            desc: 'Nhân viên hỏi bạn muốn ăn và uống gì.',
-            partnerHanzi: '您好，欢迎光临！请问您想吃什么？要辣的吗？',
-            partnerPinyin: 'Nín hǎo, huānyíng guānglín! Qǐngwèn nín xiǎng chī shénme? Yào là de ma?',
-            partnerVi: 'Xin chào, hoan nghênh quý khách! Xin hỏi quý khách muốn ăn gì? Có ăn cay không?',
-            goalVi: 'Gọi một bát mì bò không cay và một ly nước.',
-            answerHanzi: '我要一碗牛肉面，不要辣的，再要一杯水。',
-            answerPinyin: 'Wǒ yào yì wǎn niúròu miàn, bú yào là de, zài yào yì bēi shuǐ.',
-            answerVi: 'Tôi gọi một bát mì bò, không cay, gọi thêm một ly nước.'
-          },
-          {
-            title: 'Hỏi giá & xin giảm giá khi mua đồ',
-            desc: 'Người bán báo giá món đồ bạn thích.',
-            partnerHanzi: '这件外套质量很好，一百二十块。',
-            partnerPinyin: 'Zhè jiàn wàitào zhìliàng hěn hǎo, yìbǎi èrshí kuài.',
-            partnerVi: 'Chiếc áo khoác này chất lượng rất tốt, 120 tệ.',
-            goalVi: 'Hỏi xem có thể bớt một chút được không và xin mặc thử.',
-            answerHanzi: '有点儿贵，能便宜一点儿吗？我可以试穿一下吗？',
-            answerPinyin: 'Yǒudiǎnr guì, néng piányi yìdiǎnr ma? Wǒ kěyǐ shìchuān yíxià ma?',
-            answerVi: 'Hơi đắt một chút, có thể bớt một chút không? Tôi có thể mặc thử không?'
-          }
-        ],
-        grammar: [
-          {
-            title: 'Trợ từ ngữ khí 吧 (ba) ở cuối câu đề nghị',
-            formula: 'Động từ / Tân ngữ + 吧',
-            explanation: 'Dùng khi rủ rê, đề xuất nhẹ nhàng hoặc đồng ý với một ý kiến.',
-            example: '我们一起去吃饭吧！(Chúng ta cùng đi ăn cơm thôi nào!)'
-          },
-          {
-            title: 'Cấu trúc 又……又…… (yòu ... yòu ...)',
-            formula: '又 + Tính từ/Trạng thái 1 + 又 + Tính từ/Trạng thái 2',
-            explanation: 'Biểu thị hai đặc điểm cùng tồn tại ở một sự vật.',
-            example: '这件衣服又便宜又好看。(Chiếc áo này vừa rẻ vừa đẹp.)'
-          },
-          {
-            title: 'Trật tự thời gian & phương tiện trong câu',
-            formula: 'Chủ ngữ + Thời gian + 坐/骑/开车 + Phương tiện + 去 + Địa điểm',
-            explanation: 'Phương tiện đi lại đứng trước động từ 去 / 来.',
-            example: '我明天早上坐地铁去公司。(Sáng mai tôi đi tàu điện ngầm tới công ty.)'
-          }
-        ],
-        dialogues: [
-          { speaker: 'Khách', hanzi: '请问，这个包多少钱？能便宜一点儿吗？', pinyin: 'Qǐngwèn, zhège bāo duōshao qián? Néng piányi yìdiǎnr ma?', vi: 'Xin hỏi, chiếc túi này bao nhiêu tiền? Có thể bớt một chút không?' },
-          { speaker: 'Nhân viên', hanzi: '原价一百块，现在打八折，八十块，又好看又便宜。', pinyin: 'Yuánjià yìbǎi kuài, xiànzài dǎ bāzhé, bāshí kuài, yòu hǎokàn yòu piányi.', vi: 'Giá gốc 100 tệ, hiện giảm còn 80%, 80 tệ, vừa đẹp vừa rẻ.' },
-          { speaker: 'Khách', hanzi: '好，我要一个。现在几点了？我们还要去吃饭呢！', pinyin: 'Hǎo, wǒ yào yí gè. Xiànzài jǐ diǎn le? Wǒmen hái yào qù chīfàn ne!', vi: 'Được, mình lấy một cái. Bây giờ mấy giờ rồi? Chúng ta còn phải đi ăn cơm nữa!' }
-        ],
-        reading: {
-          title: 'Cuối tuần đi chợ và ăn trưa cùng bạn',
-          paragraphs: [
-            { hanzi: '星期六上午十点，小李和小王坐地铁去市中心。那里有一家很大的超市和很多小吃店。', pinyin: 'Xīngqīliù shàngwǔ shí diǎn, Xiǎo Lǐ hé Xiǎo Wáng zuò dìtiě qù shì zhōngxīn. Nàlǐ yǒu yì jiā hěn dà de chāoshì hé hěn duō xiǎochī diàn.', vi: '10 giờ sáng thứ Bảy, Tiểu Lý và Tiểu Vương đi tàu điện ngầm lên trung tâm thành phố. Ở đó có một siêu thị rất lớn và nhiều quán ăn vặt.' },
-            { hanzi: '中午他们一起去面馆吃午饭，小李点了不辣的牛肉面，小王喝了一杯冰茶，结账一共六十块。', pinyin: 'Zhōngwǔ tāmen yìqǐ qù miànguǎn chī wǔfàn, Xiǎo Lǐ diǎn le bú là de niúròu miàn, Xiǎo Wáng hē le yì bēi bīng chá, jiézhàng yígòng liùshí kuài.', vi: 'Buổi trưa họ cùng đi quán mì ăn trưa, Tiểu Lý gọi mì bò không cay, Tiểu Vương uống một ly trà đá, thanh toán hết tổng cộng 60 tệ.' }
-          ]
-        },
-        writingPrompts: [
-          { vi: 'Cái này hơi đắt, có thể bớt một chút không?', hint: 'Dùng 有点儿贵, 能便宜一点儿吗', answerHan: '这个有点儿贵，能便宜一点儿吗？', answerPinyin: 'zhège yǒudiǎnr guì, néng piányi yìdiǎnr ma' },
-          { vi: 'Bây giờ mấy giờ rồi? Chúng ta cùng đi ăn cơm nhé.', hint: 'Dùng 现在几点了, 一起去吃饭吧', answerHan: '现在几点了？我们一起去吃饭吧。', answerPinyin: 'xiànzài jǐ diǎn le? wǒmen yìqǐ qù chīfàn ba' }
+        coreVocab: [
+          ['坐', 'zuò', 'Ngồi / Đi phương tiện'], ['飞机', 'fēijī', 'Máy bay'], ['出租车', 'chūzūchē', 'Taxi'],
+          ['左边', 'zuǒbiān', 'Bên trái'], ['右边', 'yòubiān', 'Bên phải'], ['旁边', 'pángbiān', 'Bên cạnh'],
+          ['菜单', 'càidān', 'Thực đơn'], ['好吃', 'hǎochī', 'Ngon'], ['渴', 'kě', 'Khát nước'],
+          ['贵', 'guì', 'Đắt'], ['便宜', 'piányi', 'Rẻ'], ['元', 'yuán', 'Nhân dân tệ'],
+          ['一起', 'yìqǐ', 'Cùng nhau'], ['已经', 'yǐjīng', 'Đã'], ['准备', 'zhǔnbèi', 'Chuẩn bị'],
+          ['跑步', 'pǎobù', 'Chạy bộ'], ['运动', 'yùndòng', 'Vận động'], ['跳舞', 'tiàowǔ', 'Nhảy múa'],
+          ['工作', 'gōngzuò', 'Công việc'], ['公司', 'gōngsī', 'Công ty'], ['忙', 'máng', 'Bận rộn'],
+          ['生病', 'shēngbìng', 'Bị ốm'], ['药', 'yào', 'Thuốc'], ['休息', 'xiūxi', 'Nghỉ ngơi'],
+          ['生日', 'shēngrì', 'Sinh nhật'], ['礼物', 'lǐwù', 'Quà tặng'], ['快乐', 'kuàilè', 'Vui vẻ / Hạnh phúc'],
+          ['比', 'bǐ', 'So với'], ['更', 'gèng', 'Hơn nữa'], ['觉得', 'juéde', 'Cảm thấy'],
+          ['虽然', 'suīrán', 'Tuy rằng'], ['但是', 'dànshì', 'Nhưng mà'], ['所以', 'suǒyǐ', 'Cho nên'],
+          ['因为', 'yīnwèi', 'Bởi vì'], ['懂', 'dǒng', 'Hiểu'], ['告诉', 'gàosu', 'Cho biết / Nói cho']
         ]
       },
       {
-        id: 'hsk3-travel-directions',
         level: 'HSK 3',
         group: 'HSK3-6',
-        topic: 'Du lịch, hỏi đường & đặt phòng',
-        title: 'Bài 3: Du lịch tự túc, hỏi đường, khách sạn & cảm xúc',
-        description: 'Xử lý tình huống hỏi đường, nhận phòng khách sạn, so sánh lựa chọn và xoay sở khi gặp sự cố.',
-        vocab: [
-          { hanzi: '迷路', pinyin: 'mílù', meaning: 'Bị lạc đường', exampleHan: '我在老街迷路了，请问怎么走？', examplePinyin: 'Wǒ zài lǎojiē mílù le, qǐngwèn zěnme zǒu?', exampleVi: 'Tôi bị lạc ở khu phố cổ, xin hỏi đi thế nào?' },
-          { hanzi: '拐弯', pinyin: 'guǎiwān', meaning: 'Rẽ, quẹo', exampleHan: '往前走，到红绿灯向左拐弯。', examplePinyin: 'Wǎng qián zǒu, dào hónglǜdēng xiàng zuǒ guǎiwān.', exampleVi: 'Đi thẳng về phía trước, tới đèn giao thông thì rẽ trái.' },
-          { hanzi: '预订', pinyin: 'yùdìng', meaning: 'Đặt trước (phòng, vé, bàn)', exampleHan: '我提前在网上预订了两个晚上的房间。', examplePinyin: 'Wǒ tíqián zài wǎngshang yùdìng le liǎng gè wǎnshang de fángjiān.', exampleVi: 'Tôi đã đặt trước phòng cho hai đêm trên mạng.' },
-          { hanzi: '行李', pinyin: 'xíngli', meaning: 'Hành lý', exampleHan: '我的行李箱太重了，能帮忙拿一下吗？', examplePinyin: 'Wǒ de xínglixiāng tài zhòng le, néng bāngmáng ná yíxià ma?', exampleVi: 'Vali hành lý của tôi nặng quá, có thể giúp cầm một chút không?' },
-          { hanzi: '方便', pinyin: 'fāngbiàn', meaning: 'Thuận tiện', exampleHan: '这家酒店离地铁站很近，特别方便。', examplePinyin: 'Zhè jiā jiǔdiàn lí dìtiězhàn hěn jìn, tèbié fāngbiàn.', exampleVi: 'Khách sạn này rất gần ga tàu điện ngầm, đặc biệt thuận tiện.' },
-          { hanzi: '决定', pinyin: 'juédìng', meaning: 'Quyết định', exampleHan: '我们决定明天一早去长城。', examplePinyin: 'Wǒmen juédìng míngtiān yìzǎo qù Chángchéng.', exampleVi: 'Chúng tôi quyết định sáng sớm mai đi Vạn Lý Trường Thành.' },
-          { hanzi: '着急', pinyin: 'zháojí', meaning: 'Lo lắng, vội vàng', exampleHan: '别着急，打车过去只要十五分钟。', examplePinyin: 'Bié zháojí, dǎchē guòqù zhǐyào shíwǔ fēnzhōng.', exampleVi: 'Đừng vội, bắt taxi qua đó chỉ mất 15 phút.' },
-          { hanzi: '清楚', pinyin: 'qīngchu', meaning: 'Rõ ràng', exampleHan: '地图上写得很清楚。', examplePinyin: 'Dìtú shàng xiě de hěn qīngchu.', exampleVi: 'Trên bản đồ ghi rất rõ ràng.' },
-          { hanzi: '护照', pinyin: 'hùzhào', meaning: 'Hộ chiếu', exampleHan: '办理入住需要出示护照。', examplePinyin: 'Bànlǐ rùzhù xūyào chūshì hùzhào.', exampleVi: 'Làm thủ tục nhận phòng cần xuất trình hộ chiếu.' },
-          { hanzi: 'Wi-Fi密码', pinyin: 'Wi-Fi mìmǎ', meaning: 'Mật khẩu Wi-Fi', exampleHan: '请问这里的Wi-Fi密码是多少？', examplePinyin: 'Qǐngwèn zhèlǐ de Wi-Fi mìmǎ shì duōshao?', exampleVi: 'Xin hỏi mật khẩu Wi-Fi ở đây là bao nhiêu?' }
+        count: 11,
+        topics: [
+          'Du lịch tự túc & lịch trình',
+          'Nhận phòng khách sạn & dịch vụ',
+          'Ẩm thực vùng miền & văn hóa ăn uống',
+          'Mua sắm trực tuyến & chuyển phát nhanh',
+          'Học ngoại ngữ & phương pháp ghi nhớ',
+          'Thảo luận nghề nghiệp & định hướng',
+          'Môi trường, thời tiết cực đoan & sống xanh',
+          'Giao thông đô thị & xử lý sự cố',
+          'Kỷ niệm, thay đổi & chia sẻ câu chuyện',
+          'Giải trí số, mạng xã hội & tin tức',
+          'Tư vấn, thuyết phục & đưa ra quyết định'
         ],
-        spokenPhrases: [
-          { hanzi: '请问去博物馆怎么走？坐几路车或者哪条地铁线？', pinyin: 'Qǐngwèn qù bówùguǎn zěnme zǒu? Zuò jǐ lù chē huòzhě nǎ tiáo dìtiěxiàn?', meaning: 'Xin hỏi đi bảo tàng thế nào? Đi xe buýt số mấy hoặc tuyến tàu điện ngầm nào?', tip: 'Câu hỏi đường toàn diện, giúp người bản xứ chỉ phương án nhanh nhất.' },
-          { hanzi: '你好，我预订了今天的房间，姓阮。', pinyin: 'Nǐ hǎo, wǒ yùdìng le jīntiān de fángjiān, xìng Ruǎn.', meaning: 'Xin chào, tôi đã đặt phòng cho hôm nay, họ Nguyễn.', tip: 'Dùng ngay khi tới quầy lễ tân khách sạn.' },
-          { hanzi: '不好意思，我迷路了，请问这儿离火车站远吗？', pinyin: 'Bù hǎoyìsi, wǒ mílù le, qǐngwèn zhèr lí huǒchēzhàn yuǎn ma?', meaning: 'Ngại quá, tôi bị lạc đường, xin hỏi từ đây tới ga tàu có xa không?', tip: 'Dùng khi bị lạc và cần ước lượng khoảng cách.' },
-          { hanzi: '这个景点现在可以进去参观吗？', pinyin: 'Zhège jǐngdiǎn xiànzài kěyǐ jìnqù cānguān ma?', meaning: 'Điểm tham quan này bây giờ có thể vào tham quan không?', tip: 'Dùng khi đến điểm du lịch để kiểm tra giờ mở cửa/vào cửa.' }
-        ],
-        roleplayScenarios: [
-          {
-            title: 'Hỏi đường khi đi du lịch',
-            desc: 'Bạn đứng ở ngã tư và nhờ người qua đường chỉ đường ra ga tàu điện ngầm.',
-            partnerHanzi: '往前走大约两百米，看到银行以后向右拐弯就到了。',
-            partnerPinyin: 'Wǎng qián zǒu dàyuē liǎngbǎi mǐ, kàndào yínháng yǐhòu xiàng yòu guǎiwān jiù dào le.',
-            partnerVi: 'Đi thẳng khoảng 200 mét, nhìn thấy ngân hàng thì rẽ phải là tới.',
-            goalVi: 'Cảm ơn và hỏi lại xem đi bộ mất khoảng bao nhiêu phút.',
-            answerHanzi: '太谢谢你了！请问走过去大概需要几分钟？',
-            answerPinyin: 'Tài xièxie nǐ le! Qǐngwèn zǒu guòqù dàgài xūyào jǐ fēnzhōng?',
-            answerVi: 'Cảm ơn bạn nhiều lắm! Xin hỏi đi bộ qua đó mất khoảng mấy phút?'
-          },
-          {
-            title: 'Nhận phòng tại khách sạn',
-            desc: 'Lễ tân khách sạn chào đón và hỏi thông tin đặt phòng.',
-            partnerHanzi: '您好！欢迎入住，请问您有预订吗？贵姓？',
-            partnerPinyin: 'Nín hǎo! Huānyíng rùzhù, qǐngwèn nín yǒu yùdìng ma? Guìxìng?',
-            partnerVi: 'Xin chào! Chào mừng quý khách nhận phòng, xin hỏi quý khách có đặt trước không? Quý danh là gì?',
-            goalVi: 'Xác nhận đã đặt phòng, báo họ của bạn và hỏi mật khẩu Wi-Fi.',
-            answerHanzi: '有预订，我姓阮。顺便问一下，房间里的Wi-Fi密码是多少？',
-            answerPinyin: 'Yǒu yùdìng, wǒ xìng Ruǎn. Shùnbiàn wèn yíxià, fángjiān lǐ de Wi-Fi mìmǎ shì duōshao?',
-            answerVi: 'Có đặt trước ạ, tôi họ Nguyễn. Tiện hỏi luôn, mật khẩu Wi-Fi trong phòng là bao nhiêu?'
-          }
-        ],
-        grammar: [
-          {
-            title: 'Câu so sánh hơn với 比 (bǐ)',
-            formula: 'A + 比 + B + Tính từ (không dùng 很/非常)',
-            explanation: 'Dùng để so sánh mức độ tính chất hoặc tiện ích giữa hai phương án.',
-            example: '坐地铁比打车便宜。(Đi tàu điện ngầm rẻ hơn đi taxi.)'
-          },
-          {
-            title: 'Bổ ngữ kết quả 清楚 (qīngchu) & 到了 (dào le)',
-            formula: 'Động từ + 清楚 / 到了',
-            explanation: 'Diễn tả hành động đạt đến kết quả rõ ràng hoặc đã tới nơi.',
-            example: '我听清楚了，就在前面。(Tôi nghe rõ rồi, ngay phía trước.)'
-          },
-          {
-            title: 'Cấu trúc 离……很近/很远 (lí ... hěn jìn/yuǎn)',
-            formula: 'A + 离 + B + 很近 / 很远',
-            explanation: 'Diễn tả khoảng cách địa lý giữa địa điểm A và địa điểm B.',
-            example: '酒店离机场不太远。(Khách sạn cách sân bay không xa lắm.)'
-          }
-        ],
-        dialogues: [
-          { speaker: 'Du khách', hanzi: '你好，我预订了今天的双人间，这是我的护照。', pinyin: 'Nǐ hǎo, wǒ yùdìng le jīntiān de shuāngréngjiān, zhè shì wǒ de hùzhào.', vi: 'Xin chào, tôi đã đặt phòng đôi cho hôm nay, đây là hộ chiếu của tôi.' },
-          { speaker: 'Lễ tân', hanzi: '好的，您的房间在五楼，电梯就在那边。早餐是七点到九点半。', pinyin: 'Hǎo de, nín de fángjiān zài wǔ lóu, diàntī jiù zài nàbiān. Zǎocān shì qī diǎn dào jiǔ diǎn bàn.', vi: 'Vâng, phòng của quý khách ở tầng 5, thang máy ngay phía kia. Bữa sáng từ 7 giờ đến 9 giờ 30.' },
-          { speaker: 'Du khách', hanzi: '太好了！请问附近哪儿有好吃的川菜馆？', pinyin: 'Tài hǎo le! Qǐngwèn fùjìn nǎr yǒu hǎochī de Chuāncài guǎn?', vi: 'Tuyệt quá! Xin hỏi gần đây chỗ nào có quán ăn Tứ Xuyên ngon?' }
-        ],
-        reading: {
-          title: 'Một ngày khám phá phố cổ không bị lạc',
-          paragraphs: [
-            { hanzi: '出发前，明安提前查好了地铁线路，还把酒店地址和电话存进了手机里。', pinyin: 'Chūfā qián, Míngʼān tíqián chá hǎo le dìtiě xiànlù, hái bǎ jiǔdiàn dìzhǐ hé diànhuà cún jìn le shǒujī lǐ.', vi: 'Trước khi khởi hành, Minh An tra trước tuyến tàu điện ngầm, đồng thời lưu địa chỉ và số điện thoại khách sạn vào điện thoại.' },
-            { hanzi: '在胡同里逛的时候，他虽然走错了路口，但没有着急，礼貌地向路人问路，很快找到了想去的茶馆。', pinyin: 'Zài hútòng lǐ guàng de shíhou, tā suīrán zǒu cuò le lùkǒu, dàn méiyǒu zháojí, lǐmào de xiàng lùrén wènlù, hěn kuài zhǎo dào le xiǎng qù de cháguǎn.', vi: 'Khi dạo trong ngõ nhỏ, dù đi nhầm ngã rẽ nhưng anh không vội vàng, lịch sự hỏi đường người đi đường và nhanh chóng tìm thấy quán trà muốn tới.' }
-          ]
-        },
-        writingPrompts: [
-          { vi: 'Đừng vội, đi tàu điện ngầm thuận tiện hơn.', hint: 'Dùng 别着急, 比...方便', answerHan: '别着急，坐地铁比开车方便。', answerPinyin: 'bié zháojí, zuò dìtiě bǐ kāichē fāngbiàn' },
-          { vi: 'Tôi đã đặt trước phòng và mang theo hộ chiếu.', hint: 'Dùng 预订, 护照', answerHan: '我已经预订了房间，也带了护照。', answerPinyin: 'wǒ yǐjīng yùdìng le fángjiān, yě dài le hùzhào' }
+        coreVocab: [
+          ['旅游', 'lǚyóu', 'Du lịch'], ['护照', 'hùzhào', 'Hộ chiếu'], ['安排', 'ānpái', 'Sắp xếp'],
+          ['预订', 'yùdìng', 'Đặt trước'], ['行李', 'xíngli', 'Hành lý'], ['方便', 'fāngbiàn', 'Thuận tiện'],
+          ['特色', 'tèsè', 'Đặc sắc'], ['新鲜', 'xīnxiān', 'Tươi mới'], ['咸', 'xián', 'Mặn'],
+          ['上网', 'shàngwǎng', 'Lên mạng'], ['快递', 'kuàidì', 'Chuyển phát nhanh'], ['质量', 'zhìliàng', 'Chất lượng'],
+          ['复习', 'fùxí', 'Ôn tập'], ['提高', 'tígāo', 'Nâng cao'], ['坚持', 'jiānchí', 'Kiên trì'],
+          ['环境', 'huánjìng', 'Môi trường'], ['保护', 'bǎohù', 'Bảo vệ'], ['影响', 'yǐngxiǎng', 'Ảnh hưởng'],
+          ['迷路', 'mílù', 'Lạc đường'], ['着急', 'zháojí', 'Lo lắng / Vội'], ['解决', 'jiějué', 'Giải quyết'],
+          ['决定', 'juédìng', 'Quyết định'], ['建议', 'jiànyì', 'Đề xuất'], ['选择', 'xuǎnzé', 'Lựa chọn'],
+          ['变化', 'biànhuà', 'Thay đổi'], ['经验', 'jīngyàn', 'Kinh nghiệm'], ['满意', 'mǎnyì', 'Hài lòng'],
+          ['参加', 'cānjiā', 'Tham gia'], ['讨论', 'tǎolùn', 'Thảo luận'], ['解释', 'jiěshì', 'Giải thích'],
+          ['重要', 'zhòngyào', 'Quan trọng'], ['一般', 'yìbān', 'Bình thường / Thông thường'], ['其实', 'qíshí', 'Thực ra']
         ]
       },
       {
-        id: 'hsk4-5-workplace',
-        level: 'HSK 4–5',
+        level: 'HSK 4',
         group: 'HSK3-6',
-        topic: 'Công việc, họp hành & đàm phán',
-        title: 'Bài 4: Giao tiếp công sở, báo cáo tiến độ & đàm phán',
-        description: 'Trao đổi dự án, nêu giải pháp, xử lý trễ hạn lịch sự và trình bày quan điểm chuyên nghiệp.',
-        vocab: [
-          { hanzi: '效率', pinyin: 'xiàolǜ', meaning: 'Hiệu suất', exampleHan: '优化流程能显著提高团队效率。', examplePinyin: 'Yōuhuà liúchéng néng xiǎnzhù tígāo tuánduì xiàolǜ.', exampleVi: 'Tối ưu quy trình có thể nâng cao rõ rệt hiệu suất nhóm.' },
-          { hanzi: '尽管', pinyin: 'jǐnguǎn', meaning: 'Mặc dù', exampleHan: '尽管时间紧张，我们还是按时提交了方案。', examplePinyin: 'Jǐnguǎn shíjiān jǐnzhāng, wǒmen háishi ànshí tíjiāo le fāngʼàn.', exampleVi: 'Mặc dù thời gian gấp gáp, chúng tôi vẫn nộp phương án đúng hạn.' },
-          { hanzi: '建议', pinyin: 'jiànyì', meaning: 'Đề xuất, góp ý', exampleHan: '我有一个建议，我们可以先做小范围测试。', examplePinyin: 'Wǒ yǒu yí gè jiànyì, wǒmen kěyǐ xiān zuò xiǎo fànwéi cèshì.', exampleVi: 'Tôi có một đề xuất, chúng ta có thể thử nghiệm trên phạm vi nhỏ trước.' },
-          { hanzi: '沟通', pinyin: 'gōutōng', meaning: 'Giao tiếp, trao đổi', exampleHan: '跨部门沟通要尽量明确责任和时间节点。', examplePinyin: 'Kuà bùmén gōutōng yào jǐnliàng míngquè zérèn hé shíjiān jiédiǎn.', exampleVi: 'Trao đổi liên phòng ban cần cố gắng làm rõ trách nhiệm và mốc thời gian.' },
-          { hanzi: '解决', pinyin: 'jiějué', meaning: 'Giải quyết', exampleHan: '遇到问题先分析原因，再提出解决方案。', examplePinyin: 'Yùdào wèntí xiān fēnxī yuányīn, zài tíchū jiějué fāngʼàn.', exampleVi: 'Gặp vấn đề hãy phân tích nguyên nhân trước, rồi đưa ra phương án giải quyết.' },
-          { hanzi: '进度', pinyin: 'jìndù', meaning: 'Tiến độ', exampleHan: '目前项目进度符合预期。', examplePinyin: 'Mùqián xiàngmù jìndù fúhé yùqī.', exampleVi: 'Hiện tại tiến độ dự án phù hợp với kỳ vọng.' },
-          { hanzi: '延期', pinyin: 'yánqí', meaning: 'Gia hạn, lùi lịch', exampleHan: '因为资料还在确认，会议延期到下午两点。', examplePinyin: 'Yīnwèi zīliào hái zài quèrèn, huìyì yánqí dào xiàwǔ liǎng diǎn.', exampleVi: 'Vì tài liệu vẫn đang xác nhận, cuộc họp lùi sang 2 giờ chiều.' },
-          { hanzi: '合作', pinyin: 'hézuò', meaning: 'Hợp tác', exampleHan: '期待未来双方有更深入的合作。', examplePinyin: 'Qīdài wèilái shuāngfāng yǒu gèng shēnrù de hézuò.', exampleVi: 'Mong đợi hai bên có sự hợp tác sâu rộng hơn trong tương lai.' },
-          { hanzi: '预算', pinyin: 'yùsuàn', meaning: 'Ngân sách', exampleHan: '这个方案需要控制在预算之内。', examplePinyin: 'Zhège fāngʼàn xūyào kòngzhì zài yùsuàn zhī nèi.', exampleVi: 'Phương án này cần được kiểm soát trong phạm vi ngân sách.' },
-          { hanzi: '确认', pinyin: 'quèrèn', meaning: 'Xác nhận', exampleHan: '麻烦您收到后回复确认一下。', examplePinyin: 'Máfan nín shōudào hòu huífù quèrèn yíxià.', exampleVi: 'Phiền anh/chị sau khi nhận được thì phản hồi xác nhận giúp.' }
+        count: 11,
+        topics: [
+          'Phỏng vấn xin việc & năng lực bản thân',
+          'Làm việc nhóm & phân công hiệu quả',
+          'Quản lý thời gian & cân bằng cuộc sống',
+          'Tiêu dùng thông minh & tài chính cá nhân',
+          'Giáo dục, kỹ năng thực hành & tự học',
+          'Văn hóa truyền thống & lễ hội hiện đại',
+          'Sức khỏe tinh thần, áp lực & thư giãn',
+          'Khoa học công nghệ & đời sống thông minh',
+          'Trách nhiệm xã hội & hoạt động cộng đồng',
+          'Đàm phán, xử lý khiếu nại & giữ mối quan hệ',
+          'Nhìn nhận thất bại & mục tiêu dài hạn'
         ],
-        spokenPhrases: [
-          { hanzi: '关于这个问题，我的建议是先对齐目标再分工。', pinyin: 'Guānyú zhège wèntí, wǒ de jiànyì shì xiān duìqí mùbiāo zài fēngōng.', meaning: 'Về vấn đề này, đề xuất của tôi là thống nhất mục tiêu trước rồi mới phân công.', tip: 'Dùng trong cuộc họp khi muốn định hướng cách làm việc rõ ràng.' },
-          { hanzi: '目前进度一切正常，预计明天中午前可以发给您。', pinyin: 'Mùqián jìndù yíqiè zhèngcháng, yùjì míngtiān zhōngwǔ qián kěyǐ fā gěi nín.', meaning: 'Hiện tại tiến độ bình thường, dự kiến trước trưa mai có thể gửi anh/chị.', tip: 'Câu cập nhật tiến độ chuyên nghiệp, ngắn gọn cho quản lý hoặc khách hàng.' },
-          { hanzi: '不好意思，这边遇到一点突发情况，可能需要延期一天。', pinyin: 'Bù hǎoyìsi, zhèbiān yùdào yìdiǎn tūfā qíngkuàng, kěnéng xūyào yánqí yì tiān.', meaning: 'Xin lỗi, phía bên em gặp chút tình huống phát sinh, có thể cần lùi lại một ngày.', tip: 'Khéo léo báo trễ hạn kèm lý do cụ thể.' },
-          { hanzi: '您看这样安排是否方便？如果有任何调整请随时告诉我。', pinyin: 'Nín kàn zhèyàng ānpái shìfǒu fāngbiàn? Rúguǒ yǒu rènhé tiáozhěng qǐng suíshí gàosu wǒ.', meaning: 'Anh/chị thấy sắp xếp như vậy có thuận tiện không? Nếu có điều chỉnh gì cứ báo em bất cứ lúc nào.', tip: 'Câu chốt lịch sự khi hẹn lịch hoặc gửi kế hoạch cho đối tác.' }
-        ],
-        roleplayScenarios: [
-          {
-            title: 'Báo cáo tiến độ công việc trong cuộc họp',
-            desc: 'Quản lý hỏi tình hình hoàn thành báo cáo tuần này.',
-            partnerHanzi: '小陈，这周的汇报材料准备得怎么样了？进度跟得上吗？',
-            partnerPinyin: 'Xiǎo Chén, zhè zhōu de huìbào cáiliào zhǔnbèi de zěnmeyàng le? Jìndù gēn de shàng ma?',
-            partnerVi: 'Tiểu Trần, tài liệu báo cáo tuần này chuẩn bị thế nào rồi? Tiến độ có theo kịp không?',
-            goalVi: 'Báo cáo rằng đã xong 80% và sẽ hoàn thành trước buổi chiều.',
-            answerHanzi: '报告已经完成百分之八十了，今天下午之前一定发给您确认。',
-            answerPinyin: 'Bàogào yǐjīng wánchéng bǎifēnzhī bāshí le, jīntiān xiàwǔ zhīqián yídìng fā gěi nín quèrèn.',
-            answerVi: 'Báo cáo đã hoàn thành 80% rồi, trước chiều nay nhất định sẽ gửi anh/chị xác nhận.'
-          },
-          {
-            title: 'Đề xuất giải pháp khi ngân sách hạn chế',
-            desc: 'Đồng nghiệp lo ngại chi phí vượt dự toán.',
-            partnerHanzi: '这个方案效果很好，不过预算可能有点儿紧，怎么办？',
-            partnerPinyin: 'Zhège fāngʼàn xiàoguǒ hěn hǎo, búguò yùsuàn kěnéng yǒudiǎnr jǐn, zěnme bàn?',
-            partnerVi: 'Phương án này hiệu quả rất tốt, nhưng ngân sách có lẽ hơi eo hẹp, làm sao đây?',
-            goalVi: 'Đề xuất làm giai đoạn 1 trước và tối ưu chi phí.',
-            answerHanzi: '我建议先做第一期，控制好成本，等看到效果后再扩大投入。',
-            answerPinyin: 'Wǒ jiànyì xiān zuò dì yī qī, kòngzhì hǎo chéngběn, děng kàndào xiàoguǒ hòu zài kuòdà tóurù.',
-            answerVi: 'Em đề xuất làm giai đoạn 1 trước, kiểm soát tốt chi phí, đợi thấy hiệu quả rồi mới mở rộng đầu tư.'
-          }
-        ],
-        grammar: [
-          {
-            title: 'Liên từ 尽管……还是/但是……',
-            formula: '尽管 + Vế nhượng bộ, + (Chủ ngữ) + 还是/但是 + Vế chính',
-            explanation: 'Nhấn mạnh sự nhượng bộ nhưng kết quả vẫn giữ nguyên hoặc diễn ra theo hướng khác.',
-            example: '尽管任务很重，大家还是按时完成了。(Mặc dù nhiệm vụ nặng nhưng mọi người vẫn làm xong đúng hạn.)'
-          },
-          {
-            title: 'Cấu trúc nhấn mạnh 是……的',
-            formula: 'Chủ ngữ + 是 + (Thời gian/Địa điểm/Cách thức) + Động từ + 的',
-            explanation: 'Nhấn mạnh chi tiết như thời gian, địa điểm hoặc phương thức của hành động đã xảy ra.',
-            example: '这个方案是我们昨天开会确定的。(Phương án này là do chúng tôi họp và chốt vào hôm qua.)'
-          },
-          {
-            title: 'Cấu trúc 把 (bǎ) câu xử lý tân ngữ',
-            formula: 'Chủ ngữ + 把 + Tân ngữ + Động từ + Thành phần bổ sung',
-            explanation: 'Dùng khi nhấn mạnh cách xử lý hoặc kết quả tác động lên một đối tượng xác định.',
-            example: '请把今天的会议纪要发给大家。(Vui lòng gửi biên bản họp hôm nay cho mọi người.)'
-          }
-        ],
-        dialogues: [
-          { speaker: 'Trưởng nhóm', hanzi: '客户希望本周五前看到初稿，目前进度如何？', pinyin: 'Kèhù xīwàng běn zhōuwǔ qián kàndào chūgǎo, mùqián jìndù rúhé?', vi: 'Khách hàng mong muốn thấy bản nháp trước thứ Sáu tuần này, hiện tiến độ ra sao?' },
-          { speaker: 'Thành viên', hanzi: '尽管中间改了一次需求，但我们调整了分工，明天就能完成初稿。', pinyin: 'Jǐnguǎn zhōngjiān gǎi le yí cì xūqiú, dàn wǒmen tiáozhěng le fēngōng, míngtiān jiù néng wánchéng chūgǎo.', vi: 'Mặc dù giữa chừng có đổi yêu cầu một lần, nhưng chúng tôi đã điều chỉnh phân công, ngày mai là hoàn thành bản nháp.' },
-          { speaker: 'Trưởng nhóm', hanzi: '很好，发之前咱们再快速沟通确认一下细节。', pinyin: 'Hěn hǎo, fā zhīqián zánmen zài kuàisù gōutōng quèrèn yíxià xìjié.', vi: 'Tốt lắm, trước khi gửi mình trao đổi nhanh xác nhận lại các chi tiết nhé.' }
-        ],
-        reading: {
-          title: 'Giao tiếp hiệu quả giúp giảm áp lực dự án',
-          paragraphs: [
-            { hanzi: '很多项目拖延，并不是因为成员不努力，而是前期需求没有沟通清楚。', pinyin: 'Hěn duō xiàngmù tuōyán, bú shì yīnwèi chéngyuán bù nǔlì, ér shì qiánqī xūqiú méiyǒu gōutōng qīngchu.', vi: 'Nhiều dự án bị chậm trễ không phải vì thành viên thiếu nỗ lực, mà vì yêu cầu giai đoạn đầu chưa được trao đổi rõ ràng.' },
-            { hanzi: '在团队中养成及时同步进度和主动提出建议的习惯，能让合作更加顺畅。', pinyin: 'Zài tuánduì zhōng yǎngchéng jíshí tóngbù jìndù hé zhǔdòng tíchū jiànyì de xíguàn, néng ràng hézuò gèngjiā shùnchàng.', vi: 'Hình thành thói quen đồng bộ tiến độ kịp thời và chủ động đề xuất giải pháp trong nhóm giúp hợp tác trôi chảy hơn.' }
-          ]
-        },
-        writingPrompts: [
-          { vi: 'Chúng ta cần giải quyết vấn đề này càng sớm càng tốt.', hint: 'Dùng 尽快解决, 问题', answerHan: '我们需要尽快解决这个问题。', answerPinyin: 'wǒmen xūyào jǐnkuài jiějué zhège wèntí' },
-          { vi: 'Mặc dù thời gian gấp gáp, chúng tôi vẫn hoàn thành đúng hạn.', hint: 'Dùng 尽管, 还是按时完成', answerHan: '尽管时间紧张，我们还是按时完成了。', answerPinyin: 'jǐnguǎn shíjiān jǐnzhāng, wǒmen háishi ànshí wánchéng le' }
+        coreVocab: [
+          ['简历', 'jiǎnlì', 'Sơ yếu lý lịch'], ['招聘', 'zhāopìn', 'Tuyển dụng'], ['优势', 'yōushì', 'Ưu thế'],
+          ['效率', 'xiàolǜ', 'Hiệu suất'], ['配合', 'pèihé', 'Phối hợp'], ['任务', 'rènwu', 'Nhiệm vụ'],
+          ['规律', 'guīlǜ', 'Quy luật'], ['压力', 'yālì', 'Áp lực'], ['浪费', 'làngfèi', 'Lãng phí'],
+          ['投资', 'tóuzī', 'Đầu tư'], ['预算', 'yùsuàn', 'Ngân sách'], ['节省', 'jiéshěng', 'Tiết kiệm'],
+          ['培养', 'péiyǎng', 'Bồi dưỡng'], ['态度', 'tàidù', 'Thái độ'], ['能力', 'nénglì', 'Năng lực'],
+          ['传统', 'chuántǒng', 'Truyền thống'], ['继承', 'jìchéng', 'Kế thừa'], ['丰富', 'fēngfù', 'Phong phú'],
+          ['心理', 'xīnlǐ', 'Tâm lý'], ['调节', 'tiáojié', 'Điều tiết'], ['乐观', 'lèguān', 'Lạc quan'],
+          ['智能', 'zhìnéng', 'Thông minh'], ['普及', 'pǔjí', 'Phổ cập'], ['趋势', 'qūshì', 'Xu hướng'],
+          ['责任', 'zérèn', 'Trách nhiệm'], ['贡献', 'gòngxiàn', 'Đóng góp'], ['支持', 'zhīchí', 'Ủng hộ'],
+          ['沟通', 'gōutōng', 'Giao tiếp / Trao đổi'], ['理解', 'lǐjiě', 'Thấu hiểu'], ['克服', 'kèfú', 'Khắc phục']
         ]
       },
       {
-        id: 'hsk6-advanced-discourse',
+        level: 'HSK 5',
+        group: 'HSK3-6',
+        count: 12,
+        topics: [
+          'Kinh tế số, khởi nghiệp & mô hình kinh doanh',
+          'Thương mại quốc tế & chuỗi cung ứng',
+          'Phát triển bền vững & chuyển đổi xanh',
+          'Đô thị hóa, giao thông & chất lượng sống',
+          'Truyền thông đại chúng & kiểm chứng thông tin',
+          'Nghệ thuật, thẩm mỹ & sáng tạo nội dung',
+          'Tâm lý học hành vi & ra quyết định',
+          'Giáo dục suốt đời & đổi mới phương pháp',
+          'Biến đổi dân số, y tế & an sinh xã hội',
+          'Lãnh đạo, văn hóa doanh nghiệp & đổi mới',
+          'Giao lưu văn hóa liên quốc gia & bản sắc',
+          'Phản biện lập luận & phân tích nguyên nhân'
+        ],
+        coreVocab: [
+          ['创业', 'chuàngyè', 'Khởi nghiệp'], ['竞争', 'jìngzhēng', 'Cạnh tranh'], ['商业', 'shāngyè', 'Thương mại'],
+          ['贸易', 'màoyì', 'Mậu dịch'], ['供应链', 'gōngyìngliàn', 'Chuỗi cung ứng'], ['合作', 'hézuò', 'Hợp tác'],
+          ['可持续', 'kěchíxù', 'Bền vững'], ['资源', 'zīyuán', 'Tài nguyên'], ['排放', 'páifàng', 'Khí thải'],
+          ['基础设施', 'jīchǔ shèshī', 'Cơ sở hạ tầng'], ['宜居', 'yíjū', 'Đáng sống'], ['规划', 'guīhuà', 'Quy hoạch'],
+          ['舆论', 'yúlùn', 'Dư luận'], ['客观', 'kèguān', 'Khách quan'], ['核实', 'héshí', 'Xác minh / Kiểm chứng'],
+          ['审美', 'shěnměi', 'Thẩm mỹ'], ['灵感', 'línggǎn', 'Cảm hứng'], ['原创', 'yuánchuàng', 'Nguyên bản / Sáng tạo'],
+          ['动机', 'dòngjī', 'Động cơ'], ['偏见', 'piānjiàn', 'Định kiến'], ['评估', 'pínggū', 'Đánh giá'],
+          ['终身学习', 'zhōngshēn xuéxí', 'Học tập suốt đời'], ['启发', 'qǐfā', 'Gợi mở / Khai sáng'], ['实践', 'shíjiàn', 'Thực tiễn'],
+          ['老龄化', 'lǎolínghuà', 'Già hóa dân số'], ['保障', 'bǎozhàng', 'Bảo đảm / An sinh'], ['医疗', 'yīliáo', 'Y tế'],
+          ['凝聚力', 'níngjùlì', 'Tính gắn kết'], ['变革', 'biàngé', 'Cải cách / Biến đổi'], ['战略', 'zhànlüè', 'Chiến lược'],
+          ['包容', 'bāoróng', 'Bao dung / Hòa nhập'], ['认同', 'rèntóng', 'Đồng nhất / Công nhận'], ['多样化', 'duōyànghuà', 'Đa dạng hóa'],
+          ['逻辑', 'luójí', 'Logic'], ['本质', 'běnzhì', 'Bản chất'], ['尽管', 'jǐnguǎn', 'Mặc dù']
+        ]
+      },
+      {
         level: 'HSK 6',
         group: 'HSK3-6',
-        topic: 'Diễn ngôn, tranh luận & phân tích sâu',
-        title: 'Bài 5: Tranh luận chuyên sâu, sắc thái ngôn ngữ & diễn đạt cao cấp',
-        description: 'Sử dụng thành ngữ/từ vựng trang trọng HSK 6, phản biện lập luận và diễn đạt sắc thái tinh tế.',
-        vocab: [
-          { hanzi: '循序渐进', pinyin: 'xún xù jiàn jìn', meaning: 'Tuần tự tiệm tiến, từng bước một', exampleHan: '掌握一门语言需要循序渐进，切忌急于求成。', examplePinyin: 'Zhǎngwò yì mén yǔyán xūyào xún xù jiàn jìn, qièjì jí yú qiú chéng.', exampleVi: 'Làm chủ một ngôn ngữ cần từng bước tuần tự, tránh nóng vội đốt cháy giai đoạn.' },
-          { hanzi: '洞察', pinyin: 'dòngchá', meaning: 'Nhìn thấu, thấu triệt', exampleHan: '敏锐的洞察力有助于把握时代趋势。', examplePinyin: 'Mǐnruì de dòngchálì yǒuzhùyú bǎwò shídài qūshì.', exampleVi: 'Khả năng thấu triệt sắc bén giúp nắm bắt xu hướng thời đại.' },
-          { hanzi: '兼顾', pinyin: 'jiāngù', meaning: 'Vừa chăm lo/đáp ứng cả hai mặt', exampleHan: '城市规划应当兼顾经济发展与生态保护。', examplePinyin: 'Chéngshì guīhuà yīngdāng jiāngù jīngjì fāzhǎn yǔ shēngtài bǎohù.', exampleVi: 'Quy hoạch đô thị nên cân đối hài hòa giữa phát triển kinh tế và bảo vệ sinh thái.' },
-          { hanzi: '渊博', pinyin: 'yuānbó', meaning: 'Uyên bác, sâu rộng', exampleHan: '这位学者学识渊博，见解独到。', examplePinyin: 'Zhè wèi xuézhě xuéshí yuānbó, jiànjiě dúdào.', exampleVi: 'Học giả này kiến thức uyên bác, góc nhìn độc đáo.' },
-          { hanzi: '潜移默化', pinyin: 'qián yí mò huà', meaning: 'Thấm nhuần, tác động âm thầm', exampleHan: '阅读习惯会在潜移默化中塑造人的思维方式。', examplePinyin: 'Yuèdú xíguàn huì zài qián yí mò huà zhōng sùzào rén de sīwéi fāngshì.', exampleVi: 'Thói quen đọc sách sẽ âm thầm định hình tư duy của con người qua thời gian.' },
-          { hanzi: '毋庸置疑', pinyin: 'wú yōng zhì yí', meaning: 'Không còn nghi ngờ gì nữa', exampleHan: '跨文化交流的价值毋庸置疑。', examplePinyin: 'Kuà wénhuà jiāoliú de jiàzhí wú yōng zhì yí.', exampleVi: 'Giá trị của giao lưu đa văn hóa là điều không cần bàn cãi.' },
-          { hanzi: '因地制宜', pinyin: 'yīn dì zhì yí', meaning: 'Tùy theo điều kiện thực tế từng nơi mà áp dụng', exampleHan: '推广经验应当因地制宜，不能生搬硬套。', examplePinyin: 'Tuīguǎng jīngyàn yīngdāng yīn dì zhì yí, bù néng shēngbān yìngtào.', exampleVi: 'Nhân rộng kinh nghiệm cần tùy điều kiện từng nơi, không thể máy móc rập khuôn.' },
-          { hanzi: '辩证', pinyin: 'biànzhèng', meaning: 'Biện chứng, đa chiều', exampleHan: '看待新技术需要保持辩证的眼光。', examplePinyin: 'Kàndài xīn jìshù xūyào bǎochí biànzhèng de yǎnguāng.', exampleVi: 'Nhìn nhận công nghệ mới cần giữ góc nhìn biện chứng.' }
+        count: 12,
+        topics: [
+          'Triết lý phát triển & tư duy hệ thống',
+          'Chuyển đổi số sâu & đạo đức công nghệ',
+          'Quản trị rủi ro, khủng hoảng & phục hồi',
+          'Diễn ngôn học thuật & cấu trúc lập luận',
+          'Nghệ thuật đàm phán chiến lược & thỏa hiệp',
+          'Di sản văn hóa, ký ức tập thể & hiện đại hóa',
+          'Tâm lý đám đông, niềm tin & giá trị cốt lõi',
+          'Sinh thái học, khí hậu & trách nhiệm toàn cầu',
+          'Đổi mới thể chế, minh bạch & hiệu quả công',
+          'Sáng tạo liên ngành & tương lai tri thức',
+          'Sắc thái tu từ, thành ngữ & diễn đạt tinh tế',
+          'Tổng kết quan điểm & biện chứng đa chiều'
         ],
-        spokenPhrases: [
-          { hanzi: '我理解这个观点，不过从长远来看，我们还得兼顾可持续性。', pinyin: 'Wǒ lǐjiě zhège guāndiǎn, búguò cóng chángyuǎn lái kàn, wǒmen hái děi jiāngù kěchíxùxìng.', meaning: 'Tôi hiểu quan điểm này, tuy nhiên nhìn về lâu dài, chúng ta vẫn phải cân nhắc tính bền vững.', tip: 'Mẫu câu phản biện lịch sự, sắc sảo trong thảo luận chuyên sâu.' },
-          { hanzi: '不能一概而论，具体情况还得因地制宜地分析。', pinyin: 'Bù néng yígàiʼérlùn, jùtǐ qíngkuàng hái děi yīn dì zhì yí de fēnxī.', meaning: 'Không thể đánh đồng tất cả, tình huống cụ thể vẫn cần phân tích tùy từng hoàn cảnh.', tip: 'Dùng khi phản bác nhận định vơ đũa cả nắm.' },
-          { hanzi: '这一点毋庸置疑，但真正落地时还要看执行细节。', pinyin: 'Zhè yìdiǎn wú yōng zhì yí, dàn zhēnzhèng luòdì shí hái yào kàn zhíxíng xìjié.', meaning: 'Điểm này không có gì phải bàn cãi, nhưng khi triển khai thực tế vẫn phải xem chi tiết thực thi.', tip: 'Chuyển ý từ đồng thuận sang trọng tâm thực tế rất tự nhiên.' }
-        ],
-        roleplayScenarios: [
-          {
-            title: 'Phản biện & cân bằng quan điểm trong thảo luận',
-            desc: 'Người đối thoại cho rằng tốc độ là yếu tố quyết định tất cả.',
-            partnerHanzi: '现在市场变化太快，我觉得抢速度比什么都重要，慢一步就可能失去机会。',
-            partnerPinyin: 'Xiànzài shìchǎng biànhuà tài kuài, wǒ juéde qiǎng sùdù bǐ shénme dōu zhòngyào, màn yí bù jiù kěnéng shīqù jīhuì.',
-            partnerVi: 'Thị trường hiện biến đổi quá nhanh, tôi cho rằng giành tốc độ quan trọng hơn mọi thứ, chậm một bước có thể mất cơ hội.',
-            goalVi: 'Đồng ý về tốc độ nhưng nhấn mạnh cần hài hòa chất lượng và đi từng bước vững chắc.',
-            answerHanzi: '抢时间确实重要，不过我们也要兼顾质量，循序渐进地推进才稳妥。',
-            answerPinyin: 'Qiǎng shíjiān quèshí zhòngyào, búguò wǒmen yě yào jiāngù zhìliàng, xún xù jiàn jìn de tuījìn cái wěntuǒ.',
-            answerVi: 'Tranh thủ thời gian đúng là quan trọng, nhưng chúng ta cũng cần cân nhắc chất lượng, tiến triển từng bước mới vững chắc.'
-          }
-        ],
-        grammar: [
-          {
-            title: 'Cấu trúc 切忌…… (qièjì — tuyệt đối kiêng/tránh)',
-            formula: '切忌 + Hành vi / Thái độ tiêu cực',
-            explanation: 'Dùng trong văn viết trang trọng hoặc phát biểu để cảnh báo điều cần tuyệt đối tránh.',
-            example: '做分析切忌脱离实际。(Làm phân tích tuyệt đối tránh xa rời thực tế.)'
-          },
-          {
-            title: 'Kết cấu song hành cô đọng',
-            formula: 'Vế 1 cân đối nhịp điệu + Vế 2 cân đối nhịp điệu',
-            explanation: 'Tạo nhịp điệu mạch lạc, thuyết phục trong diễn thuyết và phân tích nâng cao.',
-            example: '既要仰望星空，也要脚踏实地。(Vừa hướng tới bầu trời sao, vừa vững bước trên mặt đất.)'
-          }
-        ],
-        dialogues: [
-          { speaker: 'Diễn giả A', hanzi: '人工智能正在重塑工作方式，但独立的洞察与判断力依然不可替代。', pinyin: 'Réngōng zhìnéng zhèngzài chóngsù gōngzuò fāngshì, dàn dúlì de dòngchá yǔ pànduànlì yīrán bùkě tìdài.', vi: 'Trí tuệ nhân tạo đang tái định hình phương thức làm việc, nhưng năng lực thấu triệt và phán đoán độc lập vẫn không thể thay thế.' },
-          { speaker: 'Diễn giả B', hanzi: '毋庸置疑，技术能提升效率，但唯有因地制宜并兼顾人文关怀，才能走得更远。', pinyin: 'Wú yōng zhì yí, jìshù néng tíshēng xiàolǜ, dàn wéiyǒu yīn dì zhì yí bìng jiāngù rénwén guānhuái, cáinéng zǒu de gèng yuǎn.', vi: 'Không còn nghi ngờ gì, công nghệ nâng cao hiệu suất, nhưng chỉ khi tùy bối cảnh thực tế và hài hòa yếu tố nhân văn mới đi được xa hơn.' }
-        ],
-        reading: {
-          title: 'Chiều sâu của ngôn ngữ và tư duy phản biện',
-          paragraphs: [
-            { hanzi: '语言不仅是信息传递的工具，更反映了思考问题的角度与深度。', pinyin: 'Yǔyán bùjǐn shì xìnxī chuándì de gōngjù, gèng fǎnyìng le sīkǎo wèntí de jiǎodù yǔ shēndù.', vi: 'Ngôn ngữ không chỉ là công cụ truyền tải thông tin, mà còn phản ánh góc nhìn và chiều sâu khi tư duy vấn đề.' },
-            { hanzi: '在复杂议题中学会兼顾多方因素、避免绝对化表达，是高级口语与写作的关键。', pinyin: 'Zài fùzá yìtí zhōng xuéhuì jiāngù duōfāng yīnsù, bìmiǎn juéduìhuà biǎodá, shì gāojí kǒuyǔ yǔ xiězuò de guānjiàn.', vi: 'Học cách cân nhắc đa yếu tố và tránh diễn đạt tuyệt đối hóa trong các chủ đề phức tạp là chìa khóa cho nói và viết trình độ cao.' }
-          ]
-        },
-        writingPrompts: [
-          { vi: 'Học tập cần tuần tự từng bước, tuyệt đối tránh nóng vội.', hint: 'Dùng 循序渐进, 切忌', answerHan: '学习需要循序渐进，切忌急于求成。', answerPinyin: 'xuéxí xūyào xúnxùjiànjìn, qièjì jí yú qiú chéng' },
-          { vi: 'Cần cân đối hài hòa giữa hiệu suất và chất lượng.', hint: 'Dùng 兼顾, 效率', answerHan: '我们需要兼顾效率与质量。', answerPinyin: 'wǒmen xūyào jiāngù xiàolǜ yǔ zhìliàng' }
+        coreVocab: [
+          ['循序渐进', 'xún xù jiàn jìn', 'Tuần tự tiệm tiến'], ['统筹', 'tǒngchóu', 'Điều phối tổng thể'], ['兼顾', 'jiāngù', 'Cân đối hài hòa'],
+          ['洞察', 'dòngchá', 'Thấu triệt'], ['伦理', 'lúnlǐ', 'Đạo đức / Luân lý'], ['规范', 'guīfàn', 'Quy chuẩn'],
+          ['韧性', 'rènxìng', 'Khả năng phục hồi / Chống chịu'], ['预警', 'yùjǐng', 'Cảnh báo sớm'], ['化解', 'huàjiě', 'Hóa giải'],
+          ['论证', 'lùnzhèng', 'Luận chứng'], ['严密', 'yánmì', 'Chặt chẽ / Nghiêm mật'], ['剖析', 'pōuxī', 'Mổ xẻ / Phân tích sâu'],
+          ['博弈', 'bóyì', 'Cạnh tranh chiến lược / Trò chơi'], ['妥协', 'tuǒxié', 'Thỏa hiệp'], ['共识', 'gòngshí', 'Đồng thuận chung'],
+          ['传承', 'chuánchéng', 'Kế thừa & lưu truyền'], ['底蕴', 'dǐyùn', 'Nội hàm / Bề dày văn hóa'], ['焕发', 'huànfā', 'Bừng sáng / Tái sinh'],
+          ['潜移默化', 'qián yí mò huà', 'Thấm nhuần âm thầm'], ['价值观', 'jiàzhíguān', 'Hệ giá trị'], ['坚定', 'jiāndìng', 'Kiên định'],
+          ['命运共同体', 'mìngyùn gòngtóngtǐ', 'Cộng đồng chung vận mệnh'], ['遏制', 'èzhì', 'Kiềm chế'], ['深远', 'shēnyuǎn', 'Sâu xa'],
+          ['公信力', 'gōngxìnlì', 'Uy tín xã hội'], ['完善', 'wánshàn', 'Hoàn thiện'], ['效能', 'xiàonéng', 'Hiệu năng'],
+          ['跨学科', 'kuà xuékē', 'Liên ngành'], ['前沿', 'qiányán', 'Tiên phong / Mũi nhọn'], ['探索', 'tànsuǒ', 'Khám phá'],
+          ['毋庸置疑', 'wú yōng zhì yí', 'Không còn nghi ngờ'], ['因地制宜', 'yīn dì zhì yí', 'Tùy điều kiện thực tế'], ['辩证', 'biànzhèng', 'Biện chứng'],
+          ['切忌', 'qièjì', 'Tuyệt đối tránh'], ['精辟', 'jīngpì', 'Sâu sắc / Súc tích'], ['脉络', 'màiluò', 'Mạch lạc / Hệ thống']
         ]
       }
     ];
+
+    /**
+     * Sinh danh sách bài học chi tiết cho từng cấp HSK (10 - 12 bài/mục),
+     * đảm bảo mỗi bài có chủ đề riêng, từ vựng riêng và tái sử dụng từ vựng
+     * từ các bài trước đó để luyện Nghe - Nói xoắn ốc.
+     */
+    function buildFullCurriculum() {
+      const lessons = [];
+      let globalIndex = 0;
+
+      LEVEL_SPECS.forEach((spec, specIdx) => {
+        for (let i = 0; i < spec.count; i++) {
+          const lessonNum = i + 1;
+          const topic = spec.topics[i] || `Chủ đề chuyên sâu ${lessonNum}`;
+          const id = `${spec.level.toLowerCase().replace(/\s+/g, '')}-lesson-${lessonNum}`;
+
+          // Lấy 4 từ vựng trọng tâm cho bài này từ kho từ vựng của cấp HSK
+          const startIdx = (i * 3) % spec.coreVocab.length;
+          const picked = [];
+          for (let k = 0; k < 4; k++) {
+            const item = spec.coreVocab[(startIdx + k) % spec.coreVocab.length];
+            picked.push({
+              hanzi: item[0],
+              pinyin: item[1],
+              meaning: item[2],
+              exampleHan: `在“${topic}”里，我们常说“${item[0]}”。`,
+              examplePinyin: `Zài “${topic}” lǐ, wǒmen cháng shuō “${item[1]}”.`,
+              exampleVi: `Trong chủ đề "${topic}", chúng ta thường dùng "${item[2]}".`
+            });
+          }
+
+          // Lấy 2-3 từ vựng đã học ở các bài trước đó để lồng vào hội thoại & bài Nghe - Nói ôn tập
+          const priorPool = lessons.slice(Math.max(0, lessons.length - 8)).flatMap(l => l.vocab);
+          const reviewedVocab = [];
+          if (priorPool.length > 0) {
+            for (let r = 0; r < Math.min(3, priorPool.length); r++) {
+              const cand = priorPool[(globalIndex + r * 2) % priorPool.length];
+              if (cand && !reviewedVocab.some(x => x.hanzi === cand.hanzi)) {
+                reviewedVocab.push(cand);
+              }
+            }
+          }
+
+          const w1 = picked[0];
+          const w2 = picked[1];
+          const w3 = picked[2];
+          const rev1 = reviewedVocab[0] || picked[3];
+          const rev2 = reviewedVocab[1] || picked[0];
+
+          const spokenPhrases = [
+            {
+              hanzi: `围绕${topic}，我先说一下${w1.hanzi}。`,
+              pinyin: `Wéirào ${topic}, wǒ xiān shuō yíxià ${w1.pinyin}.`,
+              meaning: `Xoay quanh chủ đề ${topic}, tôi nói trước về ${w1.meaning}.`,
+              tip: `Dùng khi mở đầu ý kiến về "${topic}" (từ trọng tâm: ${w1.hanzi}).`
+            },
+            {
+              hanzi: `结合之前学过的${rev1.hanzi}，现在谈${w2.hanzi}更清楚了。`,
+              pinyin: `Jiéhé zhīqián xuéguò de ${rev1.pinyin}, xiànzài tán ${w2.pinyin} gèng qīngchu le.`,
+              meaning: `Kết hợp với ${rev1.meaning} đã học trước đó, giờ nói về ${w2.meaning} rõ ràng hơn nhiều.`,
+              tip: `Ôn từ cũ "${rev1.hanzi}" (${rev1.meaning}) nối với từ mới "${w2.hanzi}".`
+            },
+            {
+              hanzi: `在${topic}方面，${w3.hanzi}和${rev2.hanzi}都很关键。`,
+              pinyin: `Zài ${topic} fāngmiàn, ${w3.pinyin} hé ${rev2.pinyin} dōu hěn guānjiàn.`,
+              meaning: `Ở khía cạnh ${topic}, cả ${w3.meaning} và ${rev2.meaning} đều rất then chốt.`,
+              tip: `Tập ghép từ mới "${w3.hanzi}" với từ bài trước "${rev2.hanzi}" khi nói.`
+            }
+          ];
+
+          const roleplayScenarios = [
+            {
+              title: `Tình huống ${lessonNum}: ${topic}`,
+              desc: `Đối thoại thực tế chủ đề "${topic}" có lồng từ vựng bài trước.`,
+              partnerHanzi: `关于${topic}，你觉得${w1.hanzi}和${rev1.hanzi}哪一个更重要？`,
+              partnerPinyin: `Guānyú ${topic}, nǐ juéde ${w1.pinyin} hé ${rev1.pinyin} nǎ yí gè gèng zhòngyào?`,
+              partnerVi: `Về chủ đề ${topic}, bạn thấy ${w1.meaning} và ${rev1.meaning} cái nào quan trọng hơn?`,
+              goalVi: `Nêu quan điểm có sử dụng cả "${w1.hanzi}" và từ đã học "${rev1.hanzi}".`,
+              answerHanzi: `我觉得在${topic}里，${w1.hanzi}和${rev1.hanzi}都很重要，需要一起做好。`,
+              answerPinyin: `Wǒ juéde zài ${topic} lǐ, ${w1.pinyin} hé ${rev1.pinyin} dōu hěn zhòngyào, xūyào yìqǐ zuò hǎo.`,
+              answerVi: `Mình thấy trong ${topic}, cả ${w1.meaning} và ${rev1.meaning} đều quan trọng, cần làm tốt cùng nhau.`
+            },
+            {
+              title: `Phản xạ nối tiếp từ cũ (${rev2.hanzi})`,
+              desc: 'Người đối thoại nhắc lại nội dung bài trước và hỏi tiếp chủ đề hiện tại.',
+              partnerHanzi: `上次我们聊了${rev2.hanzi}，今天继续讲${w2.hanzi}吧，你准备好了吗？`,
+              partnerPinyin: `Shàngcì wǒmen liáo le ${rev2.pinyin}, jīntiān jìxù jiǎng ${w2.pinyin} ba, nǐ zhǔnbèi hǎo le ma?`,
+              partnerVi: `Lần trước mình trao đổi về ${rev2.meaning}, hôm nay nói tiếp ${w2.meaning} nhé, bạn sẵn sàng chưa?`,
+              goalVi: `Trả lời tự nhiên bằng "${w3.hanzi}" và nhắc lại "${rev2.hanzi}".`,
+              answerHanzi: `准备好了！结合${rev2.hanzi}来看，${w3.hanzi}也很值得重视。`,
+              answerPinyin: `Zhǔnbèi hǎo le! Jiéhé ${rev2.pinyin} lái kàn, ${w3.pinyin} yě hěn zhíde zhòngshì.`,
+              answerVi: `Sẵn sàng rồi! Nhìn từ góc độ ${rev2.meaning}, ${w3.meaning} cũng rất đáng chú ý.`
+            }
+          ];
+
+          const dialogues = [
+            {
+              speaker: 'Người học A',
+              hanzi: `今天我们练习“${topic}”，先从${w1.hanzi}开始吧。`,
+              pinyin: `Jīntiān wǒmen liànxí “${topic}”, xiān cóng ${w1.pinyin} kāishǐ ba.`,
+              vi: `Hôm nay chúng ta luyện "${topic}", bắt đầu từ ${w1.meaning} trước nhé.`
+            },
+            {
+              speaker: 'Người học B',
+              hanzi: `好啊！我发现${w2.hanzi}跟以前学过的${rev1.hanzi}很有联系。`,
+              pinyin: `Hǎo a! Wǒ fāxiàn ${w2.pinyin} gēn yǐqián xuéguò de ${rev1.pinyin} hěn yǒu liánxì.`,
+              vi: `Được luôn! Mình thấy ${w2.meaning} có liên hệ rất chặt với ${rev1.meaning} đã học trước đây.`
+            },
+            {
+              speaker: 'Người học A',
+              hanzi: `对，把${rev2.hanzi}和${w3.hanzi}放在一起说，口语会更自然。`,
+              pinyin: `Duì, bǎ ${rev2.pinyin} hé ${w3.pinyin} fàng zài yìqǐ shuō, kǒuyǔ huì gèng zìrán.`,
+              vi: `Đúng vậy, ghép ${rev2.meaning} và ${w3.meaning} vào nói cùng nhau thì khẩu ngữ sẽ tự nhiên hơn.`
+            }
+          ];
+
+          const reviewDialogues = [
+            {
+              speaker: 'Bài nghe ôn tập 1 (Từ mới + Từ bài trước)',
+              hanzi: `在${topic}的实际交流中，记得把${rev1.hanzi}和${w1.hanzi}自然地串起来。`,
+              pinyin: `Zài ${topic} de shíjì jiāoliú zhōng, jìde bǎ ${rev1.pinyin} hé ${w1.pinyin} zìrán de chuàn qǐlái.`,
+              vi: `Trong giao tiếp thực tế về ${topic}, hãy nhớ nối tự nhiên ${rev1.meaning} (bài trước) với ${w1.meaning}.`
+            },
+            {
+              speaker: 'Bài nghe ôn tập 2 (Phản xạ tổng hợp)',
+              hanzi: `如果你能熟练运用${rev2.hanzi}、${w2.hanzi}和${w3.hanzi}，表达就会更有层次。`,
+              pinyin: `Rúguǒ nǐ néng shúliàn yùnyòng ${rev2.pinyin}, ${w2.pinyin} hé ${w3.pinyin}, biǎodá jiù huì gèng yǒu céngcì.`,
+              vi: `Nếu bạn vận dụng thành thạo ${rev2.meaning} (bài trước), ${w2.meaning} và ${w3.meaning}, cách diễn đạt sẽ có chiều sâu hơn.`
+            }
+          ];
+
+          lessons.push({
+            id,
+            level: spec.level,
+            group: spec.group,
+            topic,
+            title: `Bài ${lessonNum}: ${topic}`,
+            description: `${spec.level} (${spec.count} bài/mục) · Chủ đề "${topic}" kết hợp ôn tập từ vựng các bài trước.`,
+            vocab: picked,
+            reviewedVocab,
+            spokenPhrases,
+            roleplayScenarios,
+            grammar: [
+              {
+                title: `Vận dụng từ khóa "${w1.hanzi}" trong chủ đề ${topic}`,
+                formula: `Ngữ cảnh ${topic} + ${w1.hanzi} + ${w2.hanzi}`,
+                explanation: `Kết hợp từ mới của bài với từ vựng đã học ở bài trước (${rev1.hanzi}) giúp ghi nhớ lâu và phản xạ linh hoạt.`,
+                example: `关于${topic}，${w1.hanzi}和${rev1.hanzi}都很重要。`
+              },
+              {
+                title: 'Kỹ thuật ôn tập xoắn ốc khi nghe & nói',
+                formula: 'Từ cũ (bài trước) + Từ mới (bài hiện tại) → Câu hoàn chỉnh',
+                explanation: 'Luôn kéo từ vựng bài trước vào câu mới để tăng tốc độ bật âm trong giao tiếp thực tế.',
+                example: `结合${rev2.hanzi}来理解${w3.hanzi}。`
+              }
+            ],
+            dialogues,
+            reviewDialogues,
+            reading: {
+              title: `Đọc hiểu chủ đề: ${topic}`,
+              paragraphs: [
+                {
+                  hanzi: `围绕“${topic}”，这段短文重点练习${w1.hanzi}、${w2.hanzi}和${w3.hanzi}的用法。`,
+                  pinyin: `Wéirào “${topic}”, zhè duàn duǎnwén zhòngdiǎn liànxí ${w1.pinyin}, ${w2.pinyin} hé ${w3.pinyin} de yòngfǎ.`,
+                  vi: `Xoay quanh "${topic}", đoạn văn ngắn này luyện trọng tâm cách dùng ${w1.meaning}, ${w2.meaning} và ${w3.meaning}.`
+                },
+                {
+                  hanzi: `同时复习前面学过的${rev1.hanzi}与${rev2.hanzi}，帮助你在真实对话中快速调用词汇。`,
+                  pinyin: `Tóngshí fùxí qiánmiàn xuéguò de ${rev1.pinyin} yǔ ${rev2.pinyin}, bāngzhù nǐ zài zhēnshí duìhuà zhōng kuàisù diàoyòng cíhuì.`,
+                  vi: `Đồng thời ôn lại ${rev1.meaning} và ${rev2.meaning} đã học trước đó, giúp bạn gọi từ vựng nhanh trong hội thoại thật.`
+                }
+              ]
+            },
+            writingPrompts: [
+              {
+                vi: `Trong chủ đề ${topic}, ${w1.meaning} và ${rev1.meaning} đều quan trọng.`,
+                hint: `Dùng ${w1.hanzi}, ${rev1.hanzi}`,
+                answerHan: `在${topic}里，${w1.hanzi}和${rev1.hanzi}都很重要。`,
+                answerPinyin: `zài ${topic} lǐ, ${w1.pinyin} hé ${rev1.pinyin} dōu hěn zhòngyào`
+              },
+              {
+                vi: `Kết hợp ${rev2.meaning} để nói về ${w2.meaning}.`,
+                hint: `Dùng ${rev2.hanzi}, ${w2.hanzi}`,
+                answerHan: `结合${rev2.hanzi}来谈${w2.hanzi}。`,
+                answerPinyin: `jiéhé ${rev2.pinyin} lái tán ${w2.pinyin}`
+              }
+            ]
+          });
+
+          globalIndex++;
+        }
+      });
+
+      return lessons;
+    }
+
+    const CURRICULUM = buildFullCurriculum();
 
     /**
      * =========================================================================
      * QUẢN LÝ TRẠNG THÁI (STATE) & LƯU TRỮ LOCALSTORAGE CÓ XỬ LÝ LỖI
      * =========================================================================
      */
-    const STORAGE_KEY = 'han_ngu_toan_dien_index_v1';
+    const STORAGE_KEY = 'han_ngu_toan_dien_index_v2';
 
     const defaultState = {
       darkMode: false,
@@ -938,6 +1027,7 @@
       currentLessonId: CURRICULUM[0].id,
       currentSkill: 'listen',
       levelFilter: 'ALL',
+      hskSpecificFilter: 'ALL',
       searchQuery: '',
       showPinyin: true,
       blindListening: false,
@@ -1155,11 +1245,19 @@
 
       const filtered = CURRICULUM.filter(lesson => {
         const matchGroup = state.levelFilter === 'ALL' || lesson.group === state.levelFilter;
-        if (!matchGroup) return false;
+        const matchSpecific = state.hskSpecificFilter === 'ALL' || lesson.level === state.hskSpecificFilter;
+        if (!matchGroup || !matchSpecific) return false;
         if (!q) return true;
         const inTitle = lesson.title.toLowerCase().includes(q) || lesson.topic.toLowerCase().includes(q) || lesson.level.toLowerCase().includes(q);
         const inVocab = lesson.vocab.some(v => v.hanzi.includes(q) || v.pinyin.toLowerCase().includes(q) || v.meaning.toLowerCase().includes(q));
         return inTitle || inVocab;
+      });
+
+      document.querySelectorAll('.hsk-spec-btn').forEach(btn => {
+        const active = btn.dataset.hsk === state.hskSpecificFilter;
+        btn.className = active
+          ? `${btn.dataset.hsk === 'HSK 6' ? 'col-span-2 ' : ''}hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white transition`
+          : `${btn.dataset.hsk === 'HSK 6' ? 'col-span-2 ' : ''}hsk-spec-btn px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-50 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-100 transition`;
       });
 
       if (filtered.length === 0) {
@@ -1262,9 +1360,18 @@
 
     function renderListeningTab(lesson) {
       const dialogueContainer = document.getElementById('dialogueList');
+      const reviewContainer = document.getElementById('reviewDialogueList');
+      const reviewSub = document.getElementById('reviewListenSubtitle');
       const blindBtn = document.getElementById('toggleBlindListenBtn');
       if (blindBtn) {
         blindBtn.textContent = `Chế độ nghe mù: ${state.blindListening ? 'Bật' : 'Tắt'}`;
+      }
+
+      const revWords = (lesson.reviewedVocab || []).map(v => `${v.hanzi} (${v.meaning})`).join(', ');
+      if (reviewSub) {
+        reviewSub.textContent = revWords
+          ? `Tích hợp từ đã học trước đó: ${revWords}`
+          : 'Bài đầu tiên của lộ trình — luyện nghe vững từ vựng nền tảng.';
       }
 
       dialogueContainer.innerHTML = lesson.dialogues.map((d, idx) => `
@@ -1282,7 +1389,23 @@
         </div>
       `).join('');
 
-      dialogueContainer.querySelectorAll('.speak-single-btn').forEach(btn => {
+      if (reviewContainer) {
+        reviewContainer.innerHTML = (lesson.reviewDialogues || []).map(rd => `
+          <div class="flex items-start justify-between gap-3 p-3 rounded-xl bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-800/50 transition">
+            <div class="space-y-1 min-w-0">
+              <div class="text-[11px] font-extrabold text-amber-700 dark:text-amber-400">${rd.speaker}</div>
+              <div class="font-han text-sm sm:text-base font-bold text-slate-900 dark:text-white">${rd.hanzi}</div>
+              <div class="pinyin-text text-xs font-medium text-rose-600 dark:text-rose-400">${rd.pinyin}</div>
+              <div class="text-xs text-slate-600 dark:text-slate-400">${rd.vi}</div>
+            </div>
+            <button data-speak-text="${encodeURIComponent(rd.hanzi)}" class="speak-single-btn shrink-0 p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-amber-400 text-amber-700 dark:text-amber-400 transition" title="Nghe câu ôn tập">
+              🔊
+            </button>
+          </div>
+        `).join('');
+      }
+
+      document.querySelectorAll('#panel-listen .speak-single-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           speakChinese(decodeURIComponent(btn.dataset.speakText));
         });
@@ -1860,6 +1983,7 @@
       document.querySelectorAll('.level-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.levelFilter = btn.dataset.level;
+          state.hskSpecificFilter = 'ALL';
           saveState();
           document.querySelectorAll('.level-filter-btn').forEach(b => {
             const active = b.dataset.level === state.levelFilter;
@@ -1869,6 +1993,30 @@
           });
           renderLessonSidebar();
         });
+      });
+
+      document.querySelectorAll('.hsk-spec-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.hskSpecificFilter = btn.dataset.hsk;
+          state.levelFilter = 'ALL';
+          saveState();
+          document.querySelectorAll('.level-filter-btn').forEach(b => {
+            const active = b.dataset.level === 'ALL';
+            b.className = active
+              ? 'level-filter-btn active px-2 py-1.5 rounded-xl text-xs font-semibold bg-rose-600 text-white transition'
+              : 'level-filter-btn px-2 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+          });
+          renderLessonSidebar();
+        });
+      });
+
+      document.getElementById('resetLessonFiltersBtn').addEventListener('click', () => {
+        state.levelFilter = 'ALL';
+        state.hskSpecificFilter = 'ALL';
+        state.searchQuery = '';
+        document.getElementById('lessonSearchInput').value = '';
+        saveState();
+        renderLessonSidebar();
       });
 
       document.getElementById('lessonSearchInput').addEventListener('input', (e) => {
@@ -1901,6 +2049,9 @@
       });
       document.getElementById('playAllDialogueBtn').addEventListener('click', () => {
         playDialogueSequence(getCurrentLesson().dialogues);
+      });
+      document.getElementById('playReviewDialogueBtn').addEventListener('click', () => {
+        playDialogueSequence(getCurrentLesson().reviewDialogues || []);
       });
       document.getElementById('stopAudioBtn').addEventListener('click', () => {
         stopSpeaking();
